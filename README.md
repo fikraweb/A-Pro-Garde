@@ -1,6 +1,10 @@
 # A PRO GARDE
 
-Site en français pour une entreprise de gardiennage, nettoyage professionnel et entretien des espaces verts. Next.js, TypeScript, Tailwind CSS et SQLite.
+Site bilingue français et arabe pour une entreprise de gardiennage, nettoyage professionnel et entretien des espaces verts. Next.js, TypeScript, Tailwind CSS et SQLite.
+
+Le français utilise les adresses existantes. Les pages arabes utilisent le préfixe `/ar` et une mise en page de droite à gauche. Le sélecteur conserve la page et ses paramètres. Les traductions de l’interface se trouvent dans `lib/translations.ts`. Les détails d’entreprise provenant des variables d’environnement sont affichés tels qu’ils ont été saisis.
+
+L’emblème 3D associe un bouclier à la sécurité, un éclat à la propreté et une feuille à l’entretien paysager. Le fichier transparent est disponible dans `public/logo-3d.webp`.
 
 ## Développement local
 

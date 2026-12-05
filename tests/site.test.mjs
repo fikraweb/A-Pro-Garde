@@ -34,9 +34,11 @@ async function start() {
 }
 async function stop() {
   if (server && server.exitCode === null && server.signalCode === null) {
-    const closed = once(server, 'exit');
-    server.kill();
-    await closed;
+    const child = server;
+    const closed = once(child, 'exit');
+    const timeout = setTimeout(() => child.kill('SIGKILL'), 2000);
+    child.kill();
+    try { await closed; } finally { clearTimeout(timeout); }
   }
 }
 before(async () => {
@@ -73,7 +75,7 @@ test('Pages, navigation, images, disponibilité mobile et liens internes', async
       });
       assert.ok(images, route);
       const links = await page.locator('a[href^="/"]').evaluateAll(items => items.map(item => new URL(item.href).pathname));
-      assert.ok(links.every(link => routes.includes(link)), route);
+      assert.ok(links.every(link => routes.includes(link) || link.startsWith('/ar')), route);
     }
   }
   await page.goto(origin);
@@ -175,4 +177,78 @@ test('Validation serveur, idempotence, restriction admin et SEO technique', asyn
   assert.match(await (await fetch(origin + '/robots.txt')).text(), /Disallow: \/admin/);
   assert.match(await (await fetch(origin + '/sitemap.xml')).text(), /<loc>http:\/\/127\.0\.0\.1:\d+\/services\/gardiennage<\/loc>/);
   assert.match(await (await fetch(origin)).text(), /application\/ld\+json/);
+});
+
+test('Version arabe, navigation bilingue et devis RTL', async () => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 844 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const routes = ['/ar', '/ar/a-propos', '/ar/services', '/ar/services/gardiennage', '/ar/services/nettoyage',
+    '/ar/services/jardinage', '/ar/realisations', '/ar/demande-de-devis', '/ar/contact', '/ar/confidentialite',
+    '/ar/mentions-legales', '/ar/admin'];
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const route of routes) {
+      assert.equal((await page.goto(origin + route)).status(), 200, route);
+      assert.equal(await page.locator('html').getAttribute('lang'), 'ar-MA');
+      assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+      assert.match(await page.locator('h1').innerText(), /[\u0600-\u06ff]/);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), route + ' à ' + width);
+    }
+  }
+  assert.equal((await page.goto(origin + '/ar/services/inconnu')).status(), 404);
+  assert.equal(await page.locator('h1').innerText(), 'هذه الصفحة غير موجودة.');
+  await page.goto(origin + '/services/jardinage');
+  await page.getByRole('link', { name: 'العربية' }).click();
+  await page.waitForURL('**/ar/services/jardinage');
+  await page.locator('main').getByRole('link', { name: 'اطلبوا عرض سعر' }).first().click();
+  await page.waitForURL('**/ar/demande-de-devis?service=jardinage');
+  assert.equal(await page.getByRole('button', { name: 'البستنة' }).getAttribute('aria-pressed'), 'true');
+  await page.getByRole('button', { name: 'متابعة' }).click();
+  await page.getByRole('button', { name: 'متابعة' }).click();
+  assert.ok(await page.getByText('هذا الحقل إلزامي.').first().isVisible());
+  await page.getByLabel(/نوع العميل/).selectOption({ label: 'فرد' });
+  await page.getByLabel(/نوع المبنى/).fill('حديقة');
+  await page.getByLabel(/المدينة/).fill('الرباط');
+  await page.getByLabel(/المساحة التقريبية/).fill('١٢٥٫٥');
+  await page.getByLabel(/الوتيرة المطلوبة/).selectOption({ label: 'أسبوعيًا' });
+  await page.getByLabel(/وصف مفصل/).fill('صيانة حديقة');
+  await page.getByRole('button', { name: 'متابعة' }).click();
+  await page.getByLabel(/الاسم الكامل/).fill('اختبار');
+  await page.getByLabel(/الهاتف/).fill('٠٦٠٠٠٠٠٠٠٠');
+  await page.getByLabel(/البريد الإلكتروني/, { exact: false }).fill('arabic@example.test');
+  await page.getByLabel(/وسيلة التواصل/).selectOption({ label: 'الهاتف' });
+  await page.getByRole('button', { name: 'متابعة' }).click();
+  assert.ok(await page.getByText('أسبوعيًا', { exact: true }).isVisible());
+  await page.getByRole('button', { name: 'إرسال الطلب' }).click();
+  assert.match(await page.getByRole('status').innerText(), /APG-[A-F0-9]{16}/);
+  await page.getByRole('link', { name: 'Français' }).click();
+  await page.waitForURL('**/demande-de-devis?service=jardinage');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'fr-MA');
+  const arabic = await fetch(origin + '/ar/services/jardinage');
+  const arabicHtml = await arabic.text();
+  assert.match(arabicHtml, /<link rel="canonical" href="[^"]+\/ar\/services\/jardinage"/);
+  assert.match(arabicHtml, /hreflang="fr-MA"/i);
+  await page.goto(origin + '/ar/contact');
+  await page.getByLabel(/الاسم الكامل/).fill('اختبار التواصل');
+  await page.getByLabel(/البريد الإلكتروني/).fill('arabic-contact@example.test');
+  await page.getByLabel(/رسالتكم/).fill('أرغب في الاستفسار عن الخدمة.');
+  await page.getByRole('button', { name: 'إرسال الرسالة' }).click();
+  assert.match(await page.getByRole('status').innerText(), /MSG-[A-F0-9]{16}/);
+  await page.goto(origin + '/ar/admin');
+  await page.getByLabel('البريد الإلكتروني').fill(email);
+  await page.getByLabel('كلمة المرور').fill(password);
+  await page.getByRole('button', { name: 'تسجيل الدخول' }).click();
+  await page.waitForURL('**/ar/admin');
+  await page.getByRole('heading', { name: 'متابعة الطلبات' }).waitFor();
+  const card = page.locator('details').filter({ hasText: 'اختبار التواصل' });
+  await card.locator('summary').click();
+  await card.getByLabel('حالة الطلب').selectOption({ label: 'قيد المعالجة' });
+  await card.getByRole('button', { name: 'حفظ' }).click();
+  await page.getByText('تم حفظ الحالة.').waitFor();
+  assert.equal(new URL(page.url()).pathname, '/ar/admin');
+  await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
+  await page.getByRole('heading', { name: 'تسجيل الدخول' }).waitFor();
+  assert.deepEqual(errors, []);
+  await page.close();
 });

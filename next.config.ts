@@ -4,6 +4,16 @@ const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   experimental: { agentUpgrade: false },
+  async redirects() {
+    return [{ source: '/fr/:path*', destination: '/:path*', permanent: true }];
+  },
+  async rewrites() {
+    return [
+      { source: '/', destination: '/fr' },
+      { source: '/:section(a-propos|admin|confidentialite|contact|demande-de-devis|mentions-legales|realisations|services)/:path*',
+        destination: '/fr/:section/:path*' },
+    ];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: [
@@ -11,7 +21,7 @@ const config: NextConfig = {
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'X-Frame-Options', value: 'DENY' },
       ] },
-      { source: '/admin/:path*', headers: [
+      { source: '/:locale(ar)?/admin/:path*', headers: [
         { key: 'Cache-Control', value: 'private, no-store' },
         { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
       ] },

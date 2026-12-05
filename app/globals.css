@@ -281,3 +281,51 @@ body:has(.hero) .nav { margin-bottom: -76px; }
   .hero h1 { font-size: 41px; }
   .footer-grid { column-gap: 15px; }
 }
+
+.language-switch {
+  order: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #ffffff63;
+  font-size: .82rem;
+  font-weight: 680;
+}
+.language-switch:hover { color: var(--lime); border-color: var(--lime); }
+.language-switch[lang="ar"], [dir="rtl"] body, [dir="rtl"] h1, [dir="rtl"] h2,
+[dir="rtl"] h3 { font-family: 'Noto Sans Arabic Variable', sans-serif; letter-spacing: normal; }
+.brand bdi { font-family: 'Manrope Variable', sans-serif; }
+.brand img { width: 53px; height: 53px; object-fit: contain; flex: 0 0 auto; }
+.brand small { text-transform: uppercase; }
+[dir="rtl"] .brand small { font-family: 'Noto Sans Arabic Variable', sans-serif; letter-spacing: 0; }
+[dir="rtl"] .eyebrow, [dir="rtl"] .hero-index, [dir="rtl"] .project-tag { letter-spacing: 0; }
+[dir="rtl"] .hero h1 { line-height: 1.25; font-size: clamp(50px, 7vw, 105px); }
+[dir="rtl"] .hero-shade { background: linear-gradient(270deg, #0b1725fa 0%, #0b1725cf 26%, #0b172566 58%, #0b17251c 90%), linear-gradient(0deg, #0b1725d9, transparent 24%, transparent 80%, #0b1725a0); }
+[dir="rtl"] .hero-photo img { transform: scaleX(-1); }
+[dir="rtl"] .directional { transform: scaleX(-1); }
+[dir="rtl"] .page-intro h1, [dir="rtl"] .detail-title h1, [dir="rtl"] h2 { line-height: 1.25; }
+.dropdown { inset-inline-start: -12px; left: auto; }
+.footer-bottom span { margin-inline-end: auto; margin-right: initial; }
+[dir="ltr"] .footer-bottom span { margin-right: auto; }
+.form-actions .button:last-child { margin-inline-start: auto; }
+[dir="rtl"] .form-actions .button:last-child { margin-left: 0; }
+[dir="rtl"] .admin-requests summary span { margin-inline-start: 12px; margin-left: 0; }
+[dir="rtl"] .select-services button { text-align: start; }
+[dir="rtl"] .service-nettoyage .photo { inset: 0 46% 0 0; }
+[dir="rtl"] .service-nettoyage::before { background: linear-gradient(270deg, #e7e7df 36%, #e7e7df00 89%); }
+[dir="rtl"] .detail-jardinage .detail-hero::after { background: linear-gradient(270deg, #14231eea, #172a1866 70%); }
+@media (max-width: 760px) {
+  .nav-inner { gap: 9px; }
+  .brand { gap: 5px; }
+  .brand img { width: 40px; height: 40px; }
+  .language-switch { margin-inline-start: auto; order: 0; }
+  .mobile-toggle { width: 40px; height: 40px; flex: 0 0 auto; }
+  [dir="rtl"] .hero h1 { font-size: clamp(42px, 9vw, 72px); }
+  [dir="rtl"] .hero-shade { background: linear-gradient(0deg, #0b1725fa, #0b172599 68%, #0b1725a8), linear-gradient(270deg, #0b1725aa, transparent); }
+}
+@media (max-width: 360px) {
+  .brand { font-size: .88rem; }
+  .brand small { font-size: .4rem; }
+}

@@ -18,7 +18,12 @@ export type Errors = Record<string, string>;
 export function cleanFields(input: unknown, keys: string[]): Fields {
   if (!input || typeof input !== 'object') return {};
   const record = input as Record<string, unknown>;
-  return Object.fromEntries(keys.map(key => [key, typeof record[key] === 'string' ? record[key].trim() : '']));
+  return Object.fromEntries(keys.map(key => {
+    const value = typeof record[key] === 'string' ? record[key].trim() : '';
+    if (key !== 'phone' && key !== 'surface') return [key, value];
+    const digits = value.replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 0xf));
+    return [key, key === 'surface' ? digits.replace(/[٫,]/g, '.') : digits];
+  }));
 }
 export function validateFields(fields: Fields, keys: string[]): Errors {
   const errors: Errors = {};

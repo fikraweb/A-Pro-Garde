@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Photo, CTA } from './shared';
+import { localPath, translate, type Locale } from '../lib/locale';
 import { services } from '../lib/company';
 import { cleanFields, clientTypes, contactFields, contactMethods, frequencies, labels, projectFields, validateFields, type Fields, type Errors } from '../lib/forms';
 
@@ -11,18 +12,19 @@ const stages = ['Expertises', 'Votre projet', 'Coordonnées', 'Vérification'];
 const options: Record<string, string[]> = { clientType: clientTypes, frequency: frequencies, method: contactMethods };
 const types: Record<string, string> = { email: 'email', phone: 'tel', surface: 'text', startDate: 'date' };
 
-function Field({ name, fields, setField, errors, label }: { name: string; fields: Fields; setField: (key: string, value: string) => void; errors: Errors; label?: string }) {
+function Field({ name, fields, setField, errors, label, locale }: { locale: Locale; name: string; fields: Fields; setField: (key: string, value: string) => void; errors: Errors; label?: string }) {
+  const t = (text: string) => translate(locale, text);
   const required = ['clientType', 'property', 'city', 'frequency', 'description', 'name', 'email', 'method', 'message'].includes(name)
     || (name === 'phone' && fields.method === 'Téléphone') || (name === 'organization' && ['Entreprise', 'Administration'].includes(fields.clientType));
   const multiline = ['description', 'message', ...services.map(s => s.slug)].includes(name);
   const id = 'field-' + name;
   const props = { id, name, value: fields[name] || '', required, 'aria-invalid': Boolean(errors[name]), 'aria-describedby': errors[name] ? id + '-error' : undefined,
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setField(name, event.target.value) };
-  return <div className={'field ' + (multiline ? 'field-wide' : '')}><label htmlFor={id}>{label || labels[name]}{required && ' *'}</label>
-    {options[name] ? <select {...props}><option value="">Sélectionner</option>{options[name].map(item => <option key={item}>{item}</option>)}</select>
+  return <div className={'field ' + (multiline ? 'field-wide' : '')}><label htmlFor={id}>{t(label || labels[name])}{required && ' *'}</label>
+    {options[name] ? <select {...props}><option value="">{t('Sélectionner')}</option>{options[name].map(item => <option key={item} value={item}>{t(item)}</option>)}</select>
       : multiline ? <textarea {...props} rows={4} maxLength={name === 'description' || name === 'message' ? 4000 : 250} />
-      : <input {...props} type={types[name] || 'text'} maxLength={250} inputMode={name === 'surface' ? 'decimal' : undefined} autoComplete={{ email: 'email', name: 'name', phone: 'tel', organization: 'organization' }[name]} />}
-    {errors[name] && <span className="error" id={id + '-error'}>{errors[name]}</span>}</div>;
+      : <input {...props} type={types[name] || 'text'} dir={['email', 'phone', 'surface', 'startDate'].includes(name) ? 'ltr' : 'auto'} maxLength={250} inputMode={name === 'surface' ? 'decimal' : undefined} autoComplete={{ email: 'email', name: 'name', phone: 'tel', organization: 'organization' }[name]} />}
+    {errors[name] && <span className="error" id={id + '-error'}>{t(errors[name])}</span>}</div>;
 }
 
 function useSubmission(endpoint: string) {
@@ -55,10 +57,12 @@ function useSubmission(endpoint: string) {
   }
   return { send, error, busy, reference };
 }
-function Confirmation({ reference, contact }: { reference: string; contact?: boolean }) {
-  return <div className="confirmation" role="status"><Check size={32} /><h2>{contact ? 'Message reçu.' : 'Votre demande a été reçue.'}</h2><p>Votre référence <strong>{reference}</strong></p><CTA href="/" muted>Retour à l’accueil</CTA></div>;
+function Confirmation({ reference, contact, locale }: { reference: string; contact?: boolean; locale: Locale }) {
+  const t = (text: string) => translate(locale, text);
+  return <div className="confirmation" role="status"><Check size={32} /><h2>{t(contact ? 'Message reçu.' : 'Votre demande a été reçue.')}</h2><p>{t('Votre référence')} <strong><bdi>{reference}</bdi></strong></p><CTA locale={locale} href="/" muted>{t('Retour à l’accueil')}</CTA></div>;
 }
-export function QuoteForm({ initial }: { initial?: Service }) {
+export function QuoteForm({ initial, locale }: { initial?: Service; locale: Locale }) {
+  const t = (text: string) => translate(locale, text);
   const [step, setStep] = useState(0);
   const [multiple, setMultiple] = useState(false);
   const [selected, setSelected] = useState<Service[]>(initial ? [initial] : []);
@@ -96,26 +100,27 @@ export function QuoteForm({ initial }: { initial?: Service }) {
     }
   }
 
-  if (form.reference) return <Confirmation reference={form.reference} />;
+  if (form.reference) return <Confirmation locale={locale} reference={form.reference} />;
   return <div className="wizard">
-    <ol className="wizard-progress">{stages.map((name, index) => <li key={name} aria-current={index === step ? 'step' : undefined} className={index <= step ? 'current' : ''}><span>{index < step ? <Check size={14} /> : index + 1}</span>{name}</li>)}</ol>
+    <ol className="wizard-progress">{stages.map((name, index) => <li key={name} aria-current={index === step ? 'step' : undefined} className={index <= step ? 'current' : ''}><span>{index < step ? <Check size={14} /> : index + 1}</span>{t(name)}</li>)}</ol>
     <form onSubmit={next} noValidate>
       <div className="wizard-stage" key={step}>
-        <h2 ref={heading} tabIndex={-1}>{['Choisissez vos expertises', 'Décrivez votre projet', 'Comment vous joindre ?', 'Vérifiez votre demande'][step]}</h2>
-        {step === 0 && <><div className="select-services">{services.map(s => <button type="button" key={s.slug} aria-pressed={selected.includes(s.slug)} onClick={() => toggle(s.slug)}><Photo src={s.image} alt="" sizes="(max-width: 600px) 40vw, 30vw" /><span>{s.short}{selected.includes(s.slug) && <Check size={18} />}</span></button>)}</div>
-          <label className="multi"><input type="checkbox" checked={multiple} onChange={event => { setMultiple(event.target.checked); setErrors({}); if (!event.target.checked) setSelected(previous => previous.slice(0, 1)); }} /> Plusieurs services</label>
-          {errors.services && <p className="error" role="alert">{errors.services}</p>}</>}
-        {step === 1 && <div className="fields">{projectFields.filter(key => key !== 'organization' || fields.clientType !== 'Particulier').map(key => <Field key={key} name={key} {...{ fields, setField, errors }} />)}{active.map(s => <Field key={s.slug} name={s.slug} label={s.question} {...{ fields, setField, errors }} />)}</div>}
-        {step === 2 && <div className="fields">{contactFields.map(key => <Field key={key} name={key} {...{ fields, setField, errors }} />)}</div>}
-        {step === 3 && <><dl className="summary"><div><dt>Expertises</dt><dd>{active.map(s => s.short).join(', ')}</dd></div>{[...inputKeys, ...contactFields].filter(key => fields[key]?.trim() && (key !== 'organization' || fields.clientType !== 'Particulier')).map(key => <div key={key}><dt>{labels[key] || active.find(s => s.slug === key)?.question}</dt><dd>{fields[key]}</dd></div>)}</dl><p className="small">Les informations servent à traiter votre demande. <a href="/confidentialite">Politique de confidentialité</a></p></>}
+        <h2 ref={heading} tabIndex={-1}>{t(['Choisissez vos expertises', 'Décrivez votre projet', 'Comment vous joindre ?', 'Vérifiez votre demande'][step])}</h2>
+        {step === 0 && <><div className="select-services">{services.map(s => <button type="button" key={s.slug} aria-pressed={selected.includes(s.slug)} onClick={() => toggle(s.slug)}><Photo src={s.image} alt="" sizes="(max-width: 600px) 40vw, 30vw" /><span>{t(s.short)}{selected.includes(s.slug) && <Check size={18} />}</span></button>)}</div>
+          <label className="multi"><input type="checkbox" checked={multiple} onChange={event => { setMultiple(event.target.checked); setErrors({}); if (!event.target.checked) setSelected(previous => previous.slice(0, 1)); }} /> {t('Plusieurs services')}</label>
+          {errors.services && <p className="error" role="alert">{t(errors.services)}</p>}</>}
+        {step === 1 && <div className="fields">{projectFields.filter(key => key !== 'organization' || fields.clientType !== 'Particulier').map(key => <Field locale={locale} key={key} name={key} {...{ fields, setField, errors }} />)}{active.map(s => <Field locale={locale} key={s.slug} name={s.slug} label={s.question} {...{ fields, setField, errors }} />)}</div>}
+        {step === 2 && <div className="fields">{contactFields.map(key => <Field locale={locale} key={key} name={key} {...{ fields, setField, errors }} />)}</div>}
+        {step === 3 && <><dl className="summary"><div><dt>{t('Expertises')}</dt><dd>{active.map(s => t(s.short)).join(locale === 'ar' ? '، ' : ', ')}</dd></div>{[...inputKeys, ...contactFields].filter(key => fields[key]?.trim() && (key !== 'organization' || fields.clientType !== 'Particulier')).map(key => <div key={key}><dt>{t(labels[key] || active.find(s => s.slug === key)?.question || key)}</dt><dd dir="auto">{options[key] ? t(fields[key]) : fields[key]}</dd></div>)}</dl><p className="small">{t('Les informations servent à traiter votre demande.')} <a href={localPath(locale, '/confidentialite')}>{t('Politique de confidentialité')}</a></p></>}
       </div>
-      {form.error && <p className="error" role="alert">{form.error}</p>}
-      <div className="form-actions">{step > 0 && <button type="button" className="button button-outline" disabled={form.busy} onClick={() => move(step - 1)}><ArrowLeft size={18} /> Retour</button>}<button className="button" disabled={form.busy}>{form.busy ? 'Envoi en cours…' : step === 3 ? 'Envoyer ma demande' : 'Continuer'}<ArrowRight size={18} /></button></div>
+      {form.error && <p className="error" role="alert">{t(form.error)}</p>}
+      <div className="form-actions">{step > 0 && <button type="button" className="button button-outline" disabled={form.busy} onClick={() => move(step - 1)}><ArrowLeft className="directional" size={18} /> {t('Retour')}</button>}<button className="button" disabled={form.busy}>{t(form.busy ? 'Envoi en cours…' : step === 3 ? 'Envoyer ma demande' : 'Continuer')}<ArrowRight className="directional" size={18} /></button></div>
     </form>
   </div>;
 }
 
-export function ContactForm() {
+export function ContactForm({ locale }: { locale: Locale }) {
+  const t = (text: string) => translate(locale, text);
   const [fields, setFields] = useState<Fields>({});
   const [errors, setErrors] = useState<Errors>({});
   const form = useSubmission('/api/contact');
@@ -131,6 +136,6 @@ export function ContactForm() {
       if (serverErrors) setErrors(serverErrors);
     }
   }
-  if (form.reference) return <Confirmation contact reference={form.reference} />;
-  return <form className="contact-form" noValidate onSubmit={submit}><div className="fields">{keys.map(key => <Field key={key} name={key} {...{ fields, setField, errors }} />)}</div><p className="small"><a href="/confidentialite">Politique de confidentialité</a></p>{form.error && <p className="error" role="alert">{form.error}</p>}<button className="button" disabled={form.busy}>{form.busy ? 'Envoi en cours…' : 'Envoyer le message'}<ArrowRight size={18} /></button></form>;
+  if (form.reference) return <Confirmation locale={locale} contact reference={form.reference} />;
+  return <form className="contact-form" noValidate onSubmit={submit}><div className="fields">{keys.map(key => <Field locale={locale} key={key} name={key} {...{ fields, setField, errors }} />)}</div><p className="small"><a href={localPath(locale, '/confidentialite')}>{t('Politique de confidentialité')}</a></p>{form.error && <p className="error" role="alert">{t(form.error)}</p>}<button className="button" disabled={form.busy}>{t(form.busy ? 'Envoi en cours…' : 'Envoyer le message')}<ArrowRight className="directional" size={18} /></button></form>;
 }

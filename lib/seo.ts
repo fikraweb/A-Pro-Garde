@@ -1,12 +1,18 @@
 import type { Metadata } from 'next';
 import { company } from './company';
+import { getTranslation, localPath } from './locale';
 
-export function pageMeta(title: string, description: string, path: string, index = true): Metadata {
-  const url = company.site ? new URL(path, company.site).href : undefined;
+export function pageMeta(title: string, description: string, path: string, language: string, index = true): Metadata {
+  const { locale, t } = getTranslation(language);
+  const absolute = (target: string) => new URL(target, company.site).href;
+  const url = company.site ? absolute(localPath(locale, path)) : undefined;
   return {
-    title, description, alternates: url ? { canonical: url } : undefined,
+    title: t(title), description: t(description),
+    alternates: url ? { canonical: url, languages: {
+      'fr-MA': absolute(path), 'ar-MA': absolute(localPath('ar', path)),
+    } } : undefined,
     robots: index ? undefined : { index: false, follow: false },
-    openGraph: { title: title + ' | A PRO GARDE', description, url, locale: 'fr_MA', siteName: company.name,
-      images: company.site ? [new URL('/images/architecture.webp', company.site).href] : undefined },
+    openGraph: { title: t(title) + ' | A PRO GARDE', description: t(description), url, locale: locale + '_MA', siteName: company.name,
+      images: company.site ? [absolute('/images/architecture.webp')] : undefined },
   };
 }

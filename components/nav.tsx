@@ -5,10 +5,15 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { Brand, CTA } from './shared';
+import { localPath, translate, type Locale } from '../lib/locale';
 import { services } from '../lib/company';
 
-export function Nav() {
+export function Nav({ locale }: { locale: Locale }) {
+  const t = (text: string) => translate(locale, text);
   const path = usePathname();
+  const page = path.replace(/^\/(ar|fr)(?=\/|$)/, '') || '/';
+  const alternate = locale === 'ar' ? 'fr' : 'ar';
+  const alternatePath = localPath(alternate, page);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -22,15 +27,22 @@ export function Nav() {
 
   function close() { setOpen(false); setExpanded(false); }
 
-  return <header className={`nav ${path === '/' && !scrolled && !open ? 'nav-hero' : ''}`} onKeyDown={event => { if (event.key === 'Escape') close(); }}>
-    <div className="nav-inner"><div onClick={close}><Brand /></div>
-      <button className="mobile-toggle" aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
-      <nav id="main-menu" className={open ? 'nav-links is-open' : 'nav-links'} aria-label="Navigation principale">
-        <div className="nav-dropdown"><button aria-expanded={expanded} aria-controls="services-menu" onClick={() => setExpanded(!expanded)}>Expertises <ChevronDown size={14} /></button>
-          {expanded && <div id="services-menu" className="dropdown"><Link href="/services" onClick={close}>Toutes nos expertises</Link>{services.map(s => <Link key={s.slug} href={'/services/' + s.slug} onClick={close}>{s.title}</Link>)}</div>}
+  return <header className={`nav ${page === '/' && !scrolled && !open ? 'nav-hero' : ''}`} onKeyDown={event => { if (event.key === 'Escape') close(); }}>
+    <div className="nav-inner"><div onClick={close}><Brand locale={locale} /></div>
+      <a className="language-switch" href={alternatePath} hrefLang={alternate} lang={alternate} dir={alternate === 'ar' ? 'rtl' : 'ltr'} onClick={event => {
+        const tail = window.location.search + window.location.hash;
+        if (tail && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+          event.preventDefault();
+          window.location.assign(alternatePath + tail);
+        }
+      }}>{alternate === 'ar' ? 'العربية' : 'Français'}</a>
+      <button className="mobile-toggle" aria-label={t(open ? 'Fermer le menu' : 'Ouvrir le menu')} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+      <nav id="main-menu" className={open ? 'nav-links is-open' : 'nav-links'} aria-label={t('Navigation principale')}>
+        <div className="nav-dropdown"><button aria-expanded={expanded} aria-controls="services-menu" onClick={() => setExpanded(!expanded)}>{t('Expertises')} <ChevronDown size={14} /></button>
+          {expanded && <div id="services-menu" className="dropdown"><Link href={localPath(locale, '/services')} onClick={close}>{t('Toutes nos expertises')}</Link>{services.map(s => <Link key={s.slug} href={localPath(locale, '/services/' + s.slug)} onClick={close}>{t(s.title)}</Link>)}</div>}
         </div>
-        {[['À propos', '/a-propos'], ['Réalisations', '/realisations'], ['Contact', '/contact']].map(([name, href]) => <Link key={href} href={href} aria-current={path === href ? 'page' : undefined} onClick={close}>{name}</Link>)}
-        <div className="nav-action" onClick={close}><CTA /></div>
+        {[['À propos', '/a-propos'], ['Réalisations', '/realisations'], ['Contact', '/contact']].map(([name, href]) => <Link key={href} href={localPath(locale, href)} aria-current={page === href ? 'page' : undefined} onClick={close}>{t(name)}</Link>)}
+        <div className="nav-action" onClick={close}><CTA locale={locale} /></div>
       </nav>
     </div>
   </header>;
