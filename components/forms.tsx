@@ -1,0 +1,136 @@
+'use client';
+
+import { useRef, useState, type FormEvent } from 'react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { Photo, CTA } from './shared';
+import { services } from '../lib/company';
+import { cleanFields, clientTypes, contactFields, contactMethods, frequencies, labels, projectFields, validateFields, type Fields, type Errors } from '../lib/forms';
+
+type Service = typeof services[number]['slug'];
+const stages = ['Expertises', 'Votre projet', 'Coordonnées', 'Vérification'];
+const options: Record<string, string[]> = { clientType: clientTypes, frequency: frequencies, method: contactMethods };
+const types: Record<string, string> = { email: 'email', phone: 'tel', surface: 'text', startDate: 'date' };
+
+function Field({ name, fields, setField, errors, label }: { name: string; fields: Fields; setField: (key: string, value: string) => void; errors: Errors; label?: string }) {
+  const required = ['clientType', 'property', 'city', 'frequency', 'description', 'name', 'email', 'method', 'message'].includes(name)
+    || (name === 'phone' && fields.method === 'Téléphone') || (name === 'organization' && ['Entreprise', 'Administration'].includes(fields.clientType));
+  const multiline = ['description', 'message', ...services.map(s => s.slug)].includes(name);
+  const id = 'field-' + name;
+  const props = { id, name, value: fields[name] || '', required, 'aria-invalid': Boolean(errors[name]), 'aria-describedby': errors[name] ? id + '-error' : undefined,
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setField(name, event.target.value) };
+  return <div className={'field ' + (multiline ? 'field-wide' : '')}><label htmlFor={id}>{label || labels[name]}{required && ' *'}</label>
+    {options[name] ? <select {...props}><option value="">Sélectionner</option>{options[name].map(item => <option key={item}>{item}</option>)}</select>
+      : multiline ? <textarea {...props} rows={4} maxLength={name === 'description' || name === 'message' ? 4000 : 250} />
+      : <input {...props} type={types[name] || 'text'} maxLength={250} inputMode={name === 'surface' ? 'decimal' : undefined} autoComplete={{ email: 'email', name: 'name', phone: 'tel', organization: 'organization' }[name]} />}
+    {errors[name] && <span className="error" id={id + '-error'}>{errors[name]}</span>}</div>;
+}
+
+function useSubmission(endpoint: string) {
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [reference, setReference] = useState('');
+  const request = useRef({ key: '', pending: false });
+  async function send(fields: Fields, selected: Service[] = []) {
+    if (request.current.pending) return null;
+    request.current.pending = true;
+    setBusy(true);
+    setError('');
+    try {
+      request.current.key ||= globalThis.crypto?.randomUUID?.() || Array.from(globalThis.crypto.getRandomValues(new Uint8Array(18)), byte => byte.toString(16).padStart(2, '0')).join('');
+      const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: request.current.key, fields, services: selected }) });
+      const data = await response.json();
+      if (!response.ok || !data.reference) {
+        setError(data.error || 'L’envoi a échoué. Réessayez.');
+        if (response.status === 422) request.current.key = '';
+        return (data.errors as Errors | undefined) || null;
+      }
+      setReference(data.reference);
+    } catch {
+      setError('Connexion interrompue. Réessayez pour confirmer l’envoi.');
+    } finally {
+      request.current.pending = false;
+      setBusy(false);
+    }
+    return null;
+  }
+  return { send, error, busy, reference };
+}
+function Confirmation({ reference, contact }: { reference: string; contact?: boolean }) {
+  return <div className="confirmation" role="status"><Check size={32} /><h2>{contact ? 'Message reçu.' : 'Votre demande a été reçue.'}</h2><p>Votre référence <strong>{reference}</strong></p><CTA href="/" muted>Retour à l’accueil</CTA></div>;
+}
+export function QuoteForm({ initial }: { initial?: Service }) {
+  const [step, setStep] = useState(0);
+  const [multiple, setMultiple] = useState(false);
+  const [selected, setSelected] = useState<Service[]>(initial ? [initial] : []);
+  const [fields, setFields] = useState<Fields>({});
+  const [errors, setErrors] = useState<Errors>({});
+  const form = useSubmission('/api/devis');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const active = services.filter(s => selected.includes(s.slug));
+  const inputKeys = [...projectFields, ...selected];
+  const setField = (key: string, value: string) => setFields(current => ({ ...current, [key]: value }));
+  function move(index: number) {
+    setStep(index);
+    setErrors({});
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  function toggle(slug: Service) {
+    setErrors({});
+    setSelected(previous => multiple
+      ? previous.includes(slug) ? previous.filter(item => item !== slug) : [...previous, slug]
+      : [slug]);
+  }
+
+  async function next(event: FormEvent) {
+    event.preventDefault();
+    const keys = step === 1 ? inputKeys : contactFields;
+    const filtered = cleanFields(fields, [...inputKeys, ...contactFields]);
+    if (filtered.clientType === 'Particulier') delete filtered.organization;
+    const issues = step === 0 ? selected.length < (multiple ? 2 : 1) ? { services: multiple ? 'Sélectionnez au moins deux expertises.' : 'Sélectionnez une expertise.' } : {} : validateFields(filtered, keys);
+    if (Object.keys(issues).length) { setErrors(issues); return; }
+    if (step < 3) { move(step + 1); return; }
+    const serverErrors = await form.send(filtered, selected);
+    if (serverErrors) {
+      move(serverErrors.services ? 0 : inputKeys.some(key => serverErrors[key]) ? 1 : 2);
+      setErrors(serverErrors);
+    }
+  }
+
+  if (form.reference) return <Confirmation reference={form.reference} />;
+  return <div className="wizard">
+    <ol className="wizard-progress">{stages.map((name, index) => <li key={name} aria-current={index === step ? 'step' : undefined} className={index <= step ? 'current' : ''}><span>{index < step ? <Check size={14} /> : index + 1}</span>{name}</li>)}</ol>
+    <form onSubmit={next} noValidate>
+      <div className="wizard-stage" key={step}>
+        <h2 ref={heading} tabIndex={-1}>{['Choisissez vos expertises', 'Décrivez votre projet', 'Comment vous joindre ?', 'Vérifiez votre demande'][step]}</h2>
+        {step === 0 && <><div className="select-services">{services.map(s => <button type="button" key={s.slug} aria-pressed={selected.includes(s.slug)} onClick={() => toggle(s.slug)}><Photo src={s.image} alt="" sizes="(max-width: 600px) 40vw, 30vw" /><span>{s.short}{selected.includes(s.slug) && <Check size={18} />}</span></button>)}</div>
+          <label className="multi"><input type="checkbox" checked={multiple} onChange={event => { setMultiple(event.target.checked); setErrors({}); if (!event.target.checked) setSelected(previous => previous.slice(0, 1)); }} /> Plusieurs services</label>
+          {errors.services && <p className="error" role="alert">{errors.services}</p>}</>}
+        {step === 1 && <div className="fields">{projectFields.filter(key => key !== 'organization' || fields.clientType !== 'Particulier').map(key => <Field key={key} name={key} {...{ fields, setField, errors }} />)}{active.map(s => <Field key={s.slug} name={s.slug} label={s.question} {...{ fields, setField, errors }} />)}</div>}
+        {step === 2 && <div className="fields">{contactFields.map(key => <Field key={key} name={key} {...{ fields, setField, errors }} />)}</div>}
+        {step === 3 && <><dl className="summary"><div><dt>Expertises</dt><dd>{active.map(s => s.short).join(', ')}</dd></div>{[...inputKeys, ...contactFields].filter(key => fields[key]?.trim() && (key !== 'organization' || fields.clientType !== 'Particulier')).map(key => <div key={key}><dt>{labels[key] || active.find(s => s.slug === key)?.question}</dt><dd>{fields[key]}</dd></div>)}</dl><p className="small">Les informations servent à traiter votre demande. <a href="/confidentialite">Politique de confidentialité</a></p></>}
+      </div>
+      {form.error && <p className="error" role="alert">{form.error}</p>}
+      <div className="form-actions">{step > 0 && <button type="button" className="button button-outline" disabled={form.busy} onClick={() => move(step - 1)}><ArrowLeft size={18} /> Retour</button>}<button className="button" disabled={form.busy}>{form.busy ? 'Envoi en cours…' : step === 3 ? 'Envoyer ma demande' : 'Continuer'}<ArrowRight size={18} /></button></div>
+    </form>
+  </div>;
+}
+
+export function ContactForm() {
+  const [fields, setFields] = useState<Fields>({});
+  const [errors, setErrors] = useState<Errors>({});
+  const form = useSubmission('/api/contact');
+  const keys = ['name', 'email', 'phone', 'message'];
+  const setField = (key: string, value: string) => setFields(current => ({ ...current, [key]: value }));
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const filtered = cleanFields(fields, keys);
+    const issues = validateFields(filtered, keys);
+    setErrors(issues);
+    if (!Object.keys(issues).length) {
+      const serverErrors = await form.send(filtered);
+      if (serverErrors) setErrors(serverErrors);
+    }
+  }
+  if (form.reference) return <Confirmation contact reference={form.reference} />;
+  return <form className="contact-form" noValidate onSubmit={submit}><div className="fields">{keys.map(key => <Field key={key} name={key} {...{ fields, setField, errors }} />)}</div><p className="small"><a href="/confidentialite">Politique de confidentialité</a></p>{form.error && <p className="error" role="alert">{form.error}</p>}<button className="button" disabled={form.busy}>{form.busy ? 'Envoi en cours…' : 'Envoyer le message'}<ArrowRight size={18} /></button></form>;
+}

@@ -1,0 +1,28 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { checkCredentials, sessionCookie } from '../../../lib/auth';
+import { sameOrigin } from '../../../lib/http';
+import { acceptAttempt, closeSession, openSession } from '../../../lib/store';
+
+function redirect(path: string) {
+  return new NextResponse(null, { status: 303, headers: { Location: path, 'Cache-Control': 'no-store' } });
+}
+
+export async function POST(request: NextRequest) {
+  if (!sameOrigin(request)) return new NextResponse(null, { status: 403 });
+  if (Number(request.headers.get('content-length')) > 8192) return new NextResponse(null, { status: 413 });
+  const data = await request.formData();
+  const current = request.cookies.get(sessionCookie)?.value;
+  if (data.get('action') === 'logout') {
+    closeSession(current);
+    const response = redirect('/admin');
+    response.cookies.delete(sessionCookie);
+    return response;
+  }
+  if (!acceptAttempt('admin-login', 10, 10 * 60 * 1000)) return redirect('/admin?error=limite');
+  if (!await checkCredentials(String(data.get('email') || ''), String(data.get('password') || ''))) return redirect('/admin?error=connexion');
+  closeSession(current);
+  const response = redirect('/admin');
+  const secure = process.env.SITE_URL ? process.env.SITE_URL.startsWith('https://') : request.nextUrl.protocol === 'https:';
+  response.cookies.set(sessionCookie, openSession(), { httpOnly: true, sameSite: 'strict', secure, path: '/', maxAge: 8 * 60 * 60 });
+  return response;
+}
