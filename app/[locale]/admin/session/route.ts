@@ -16,16 +16,16 @@ export async function POST(request: NextRequest, { params }: LocaleProps) {
   const data = await request.formData();
   const current = request.cookies.get(sessionCookie)?.value;
   if (data.get('action') === 'logout') {
-    closeSession(current);
+    await closeSession(current);
     const response = redirect(admin);
     response.cookies.delete(sessionCookie);
     return response;
   }
-  if (!acceptAttempt('admin-login', 10, 10 * 60 * 1000)) return redirect(admin + '?error=limite');
+  if (!await acceptAttempt('admin-login', 10, 10 * 60 * 1000)) return redirect(admin + '?error=limite');
   if (!await checkCredentials(String(data.get('email') || ''), String(data.get('password') || ''))) return redirect(admin + '?error=connexion');
-  closeSession(current);
+  await closeSession(current);
   const response = redirect(admin);
   const secure = process.env.SITE_URL ? process.env.SITE_URL.startsWith('https://') : request.nextUrl.protocol === 'https:';
-  response.cookies.set(sessionCookie, openSession(), { httpOnly: true, sameSite: 'strict', secure, path: '/', maxAge: 8 * 60 * 60 });
+  response.cookies.set(sessionCookie, await openSession(), { httpOnly: true, sameSite: 'strict', secure, path: '/', maxAge: 8 * 60 * 60 });
   return response;
 }

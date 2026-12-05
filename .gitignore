@@ -5,3 +5,6 @@ data/
 !.env.example
 *.tsbuildinfo
 next-env.d.ts
+.open-next/
+.wrangler/
+.dev.vars*

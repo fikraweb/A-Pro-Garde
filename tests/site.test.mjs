@@ -1,6 +1,6 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
 import { once } from 'node:events';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -13,19 +13,28 @@ const directory = mkdtempSync(join(tmpdir(), 'apg-test-'));
 const password = randomBytes(24).toString('hex');
 const salt = randomBytes(16).toString('hex');
 const email = 'admin@example.test';
+const workers = process.env.APG_TEST_TARGET === 'workers';
+const wrangler = 'node_modules/wrangler/bin/wrangler.js';
+const persist = join(directory, 'workers-state');
 let origin, port, server, browser;
 let output = '';
 
 async function start() {
   output = '';
-  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
-    env: { ...process.env, SITE_URL: origin, APG_DATABASE_PATH: join(directory, 'test.sqlite'), ADMIN_EMAIL: email,
-      ADMIN_PASSWORD_HASH: salt + ':' + scryptSync(password, salt, 64).toString('hex'), RESEND_API_KEY: '' },
+  const variables = { SITE_URL: origin, ADMIN_EMAIL: email,
+    ADMIN_PASSWORD_HASH: salt + ':' + scryptSync(password, salt, 64).toString('hex'), RESEND_API_KEY: '' };
+  const args = workers
+    ? [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--persist-to', persist,
+      ...Object.entries(variables).flatMap(([name, value]) => ['--var', name + ':' + value])]
+    : ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(port)];
+  server = spawn(process.execPath, args, {
+    env: { ...process.env, ...variables, CI: '1', WRANGLER_SEND_METRICS: 'false', APG_DATABASE_PATH: join(directory, 'test.sqlite') },
     stdio: ['ignore', 'pipe', 'pipe'],
+    detached: workers,
   });
   server.stdout.on('data', chunk => { output += chunk; });
   server.stderr.on('data', chunk => { output += chunk; });
-  for (let attempt = 0; attempt < 70; attempt++) {
+  for (let attempt = 0; attempt < 150; attempt++) {
     try { if ((await fetch(origin)).ok) return; } catch {}
     if (server.exitCode !== null) break;
     await new Promise(resolve => setTimeout(resolve, 100));
@@ -36,8 +45,16 @@ async function stop() {
   if (server && server.exitCode === null && server.signalCode === null) {
     const child = server;
     const closed = once(child, 'exit');
-    const timeout = setTimeout(() => child.kill('SIGKILL'), 2000);
-    child.kill();
+    const signal = name => {
+      try {
+        if (workers) process.kill(-child.pid, name);
+        else child.kill(name);
+      } catch (error) {
+        if (error.code !== 'ESRCH') throw error;
+      }
+    };
+    const timeout = setTimeout(() => signal('SIGKILL'), 2000);
+    signal('SIGTERM');
     try { await closed; } finally { clearTimeout(timeout); }
   }
 }
@@ -47,6 +64,9 @@ before(async () => {
   port = picker.address().port;
   await new Promise((resolve, reject) => picker.close(error => error ? reject(error) : resolve()));
   origin = 'http://127.0.0.1:' + port;
+  if (workers) execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'APG_DB', '--local', '--persist-to', persist], {
+    env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }, stdio: 'pipe',
+  });
   await start();
   browser = await chromium.launch({ executablePath: process.env.APG_CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined) });
 });

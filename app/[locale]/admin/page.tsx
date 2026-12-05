@@ -23,7 +23,7 @@ export default async function Admin({ searchParams, params }: { searchParams: Pr
     </form> : <p>{t("L’accès administrateur doit être configuré dans l’environnement du serveur.")}</p>}
   </section></>;
 
-  const rows = requests();
+  const rows = await requests();
   const quotes = rows.filter(row => row.kind === 'devis');
   const search = typeof query.q === 'string' ? query.q.trim().toLocaleLowerCase('fr') : '';
   const filtered = rows.filter(row => (!query.status || row.status === query.status) && (!query.type || row.kind === query.type)

@@ -54,3 +54,28 @@ npm test
 ```
 
 La suite démarre la version de production sur un port local avec une base SQLite temporaire et des identifiants aléatoires. Elle utilise Chromium installé sur la machine. Définissez `APG_CHROMIUM_PATH` si nécessaire ou installez le navigateur Playwright avec `npx playwright install chromium`.
+
+## Déploiement sur Cloudflare Workers
+
+Le déploiement utilise OpenNext et Cloudflare D1 pour conserver les demandes, les sessions et les limites de connexion. Les deux langues et l’administration utilisent le même Worker. Le développement Node.js continue d’utiliser SQLite localement.
+
+### Vérification locale
+
+```sh
+npm ci
+npm run cloudflare:build
+npm run test:cloudflare
+```
+
+Cette suite démarre un Worker local avec une base D1 temporaire, applique les migrations et vérifie les formulaires, l’administration et les pages bilingues. Pour tester manuellement, exécutez `npx wrangler d1 migrations apply APG_DB --local`, puis `npm run cloudflare:preview`. Placez éventuellement vos variables locales dans `.dev.vars`, qui est ignoré par Git.
+
+### Publication depuis un compte Cloudflare
+
+1. Authentifiez Wrangler avec `npx wrangler login`, ou injectez `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` depuis votre gestionnaire de secrets. Le jeton doit pouvoir lire le compte et gérer Workers et D1.
+2. Créez la base avec `npx wrangler d1 create a-pro-garde`. Copiez son `database_id` dans l’entrée `APG_DB` de `wrangler.jsonc`. Si une base existe déjà pour ce site, utilisez son identifiant.
+3. Appliquez les migrations avec `npx wrangler d1 migrations apply APG_DB --remote`. Si une instance Node.js contient des demandes réelles, prévoyez leur transfert sécurisé vers D1 avant de basculer le trafic.
+4. Définissez `SITE_URL` et les variables publiques de l’entreprise dans `vars` de `wrangler.jsonc`. Utilisez l’origine HTTPS du domaine public, ou celle du sous-domaine `workers.dev` du compte.
+5. Exécutez `npm run cloudflare:build` puis `npm run cloudflare:deploy`. Ajoutez ensuite `ADMIN_EMAIL` et `ADMIN_PASSWORD_HASH` via les secrets Workers, par exemple avec `npx wrangler secret put ADMIN_PASSWORD_HASH`. Ajoutez les secrets et paramètres Resend si vous souhaitez activer les notifications.
+6. Ouvrez l’adresse HTTPS renvoyée par Wrangler, vérifiez la page d’accueil, `/ar`, un envoi de devis et la connexion à `/admin`. Un domaine personnalisé se configure dans les paramètres du Worker.
+
+Dans un environnement à accès Internet restreint, l’API de publication exige l’accès à `api.cloudflare.com`.

@@ -14,6 +14,6 @@ export async function POST(request: NextRequest, { params }: LocaleProps) {
   const status = statuses.find(value => value === form.get('status'));
   const reference = String(form.get('reference') || '');
   if (!status || !/^(APG|MSG)-[A-F0-9]{16}$/.test(reference)) return new NextResponse(null, { status: 400 });
-  if (!setStatus(reference, status)) return new NextResponse(null, { status: 404 });
+  if (!await setStatus(reference, status)) return new NextResponse(null, { status: 404 });
   return new NextResponse(null, { status: 303, headers: { Location: admin + '?misajour=' + reference + '#' + reference } });
 }

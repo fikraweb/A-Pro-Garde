@@ -36,7 +36,7 @@ export async function submit(request: NextRequest, kind: RequestRow['kind']) {
   for (const slug of serviceSlugs) if (!selected.includes(slug)) delete fields[slug];
   if (Object.keys(errors).length) return NextResponse.json({ error: 'Vérifiez les champs indiqués.', errors }, { status: 422 });
   try {
-    const result = saveRequest(kind, body.key, fields, kind === 'devis' ? selected : []);
+    const result = await saveRequest(kind, body.key, fields, kind === 'devis' ? selected : []);
     if (!result) return NextResponse.json({ error: 'Cette référence correspond à une demande différente.' }, { status: 409 });
     if (result.created) await notify(result.reference);
     return NextResponse.json({ reference: result.reference }, { status: result.created ? 201 : 200 });
