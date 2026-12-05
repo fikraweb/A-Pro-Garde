@@ -79,3 +79,11 @@ Cette suite démarre un Worker local avec une base D1 temporaire, applique les m
 6. Ouvrez l’adresse HTTPS renvoyée par Wrangler, vérifiez la page d’accueil, `/ar`, un envoi de devis et la connexion à `/admin`. Un domaine personnalisé se configure dans les paramètres du Worker.
 
 Dans un environnement à accès Internet restreint, l’API de publication exige l’accès à `api.cloudflare.com`.
+
+### Publication automatique depuis GitHub
+
+Le workflow **Deploy to Cloudflare** valide puis publie chaque mise à jour de `main`. Il peut aussi être relancé manuellement depuis l’onglet **Actions**. La première exécution crée la base D1 `a-pro-garde` si nécessaire. Les exécutions suivantes réutilisent cette base et appliquent seulement les nouvelles migrations.
+
+Dans **GitHub → Settings → Secrets and variables → Actions**, ajoutez `CLOUDFLARE_API_TOKEN` comme secret et `CLOUDFLARE_ACCOUNT_ID` comme secret ou variable. Limitez le jeton au compte Cloudflare concerné et accordez-lui l’accès à Workers Scripts et D1 en écriture. Activez le sous-domaine `workers.dev` pour ce compte. Relancez ensuite le workflow depuis **Actions**. Les réglages de l’administration et les secrets Resend se configurent dans les paramètres du Worker.
+
+La variable Actions `SITE_URL` peut contenir l’origine HTTPS publique utilisée pour le référencement. Le workflow affiche le lien vérifié dans le résumé de l’exécution.
