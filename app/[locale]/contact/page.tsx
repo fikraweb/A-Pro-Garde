@@ -10,7 +10,10 @@ export default async function Contact({ params }: LocaleProps) {
   const settings = await getSiteSettings();
   return <><Intro label={t("Contact")} title={t("Restons en contact.")}><p>{t("Une question sur nos prestations ou une demande en cours ? Écrivez-nous.")}</p></Intro>
     <section className="wrap contact-layout"><aside><Eyebrow>A PRO GARDE</Eyebrow><h2>{t("Échangeons sur vos besoins.")}</h2><dl>
-      {settings.phone && <><dt>{t("Téléphone")}</dt><dd><a href={'tel:' + settings.phone.replace(/\s/g, '')}>{settings.phone}</a></dd></>}
+      {[settings.phone, settings.phoneSecondary].map((phone, index) => phone && <div key={index}>
+        <dt>{t(index === 0 ? 'Téléphone' : 'Téléphone secondaire')}</dt>
+        <dd><a href={'tel:' + phone.replace(/[^+\d]/g, '')} dir="ltr">{phone}</a></dd>
+      </div>)}
       {settings.email && <><dt>{t("Email")}</dt><dd><a href={'mailto:' + settings.email}>{settings.email}</a></dd></>}
       {settings.address && <><dt>{t("Adresse")}</dt><dd>{settings.address}</dd></>}
       {settings.hours && <><dt>{t("Horaires")}</dt><dd>{settings.hours}</dd></>}

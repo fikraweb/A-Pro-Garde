@@ -97,6 +97,10 @@ test('Pages, navigation, images, disponibilité mobile et liens internes', async
       assert.ok(links.every(link => routes.includes(link) || link.startsWith('/ar')), route);
     }
   }
+  await page.goto(origin + '/contact');
+  for (const phone of ['0667775010', '0670736284']) {
+    assert.equal(await page.locator('main').getByRole('link', { name: phone }).getAttribute('href'), 'tel:' + phone);
+  }
   await page.goto(origin);
   await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
   await page.getByRole('button', { name: 'Expertises' }).click();
@@ -325,7 +329,12 @@ test('Candidature PDF privée et paramètres appliqués au site', async () => {
     await page.goto(origin + '/admin');
     await page.getByLabel('Mot de passe').fill(password);
     await page.getByRole('button', { name: 'Se connecter' }).click();
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.getByRole('link', { name: 'Candidatures et CV' }).click();
+    const sidebar = await page.locator('.admin-sidebar').boundingBox();
+    const content = await page.locator('.admin-main').boundingBox();
+    assert.ok(sidebar && content && sidebar.x + sidebar.width <= content.x);
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.getByText(receipt, { exact: false }).click();
     assert.equal(await page.locator('details').count(), 1);
     assert.ok(await page.getByText('Disponible dès janvier.').isVisible());

@@ -135,6 +135,7 @@ export const arabic: Record<string, string> = {
   'Restons en contact.': 'نبقى على تواصل.',
   'Une question sur nos prestations ou une demande en cours ? Écrivez-nous.': 'لديكم سؤال عن خدماتنا أو عن طلب قيد المعالجة؟ راسلونا.',
   'Échangeons sur vos besoins.': 'لنتحدث عن احتياجاتكم.',
+  'Téléphone secondaire': 'هاتف إضافي',
   'Téléphone': 'الهاتف',
   'Email': 'البريد الإلكتروني',
   'Adresse': 'العنوان',

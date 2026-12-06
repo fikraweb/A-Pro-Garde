@@ -5,6 +5,7 @@ import { database } from './store';
 
 export const contactFields = [
   ['phone', 'Téléphone', 'tel', 40],
+  ['phoneSecondary', 'Téléphone secondaire', 'tel', 40],
   ['whatsapp', 'WhatsApp', 'tel', 40],
   ['email', 'Email', 'email', 180],
   ['address', 'Adresse', 'text', 400],
@@ -30,7 +31,7 @@ type Setting = typeof fields[number][0];
 type SiteSettings = Record<Setting, string>;
 
 const defaults: SiteSettings = {
-  phone: company.phone, whatsapp: company.whatsapp, email: company.email, address: company.address,
+  phone: company.phone, phoneSecondary: company.phoneSecondary, whatsapp: company.whatsapp, email: company.email, address: company.address,
   hours: company.hours, map: company.map, mapEmbed: company.mapEmbed, social: company.social,
   legal: company.legal, privacy: company.privacy,
   headlineFr: '', accentFr: '', introFr: '', headlineAr: '', accentAr: '', introAr: '',

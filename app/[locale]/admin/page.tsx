@@ -1,3 +1,5 @@
+import { ClipboardList, FileText, LogOut, Settings2 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Applications, SiteSettings } from './sections';
 import { getTranslation, type LocaleProps } from '../../../lib/locale';
 import { localPath } from '../../../lib/locale';
@@ -24,28 +26,34 @@ export default async function Admin({ searchParams, params }: { searchParams: Pr
   </section></>;
 
   const tab = query.onglet === 'cv' || query.onglet === 'parametres' ? query.onglet : 'demandes';
-  const tabs = [['demandes', 'Suivi des demandes'], ['cv', 'Candidatures et CV'], ['parametres', 'Paramètres du site']] as const;
-  const dashboardNav = <div className="admin-toolbar">
-    <nav aria-label={t('Administration')}>
-      {tabs.map(([key, label]) => <a key={key} href={localPath(locale, '/admin' + (key === 'demandes' ? '' : '?onglet=' + key))}
-        aria-current={key === tab ? 'page' : undefined}>{t(label)}</a>)}
-    </nav>
-    <form method="post" action={localPath(locale, '/admin/session')}><button className="button button-outline" name="action" value="logout">{t('Se déconnecter')}</button></form>
-  </div>;
-  if (tab !== 'demandes') return <><Intro label={t('Administration')} title={t(tab === 'cv' ? 'Candidatures et CV' : 'Paramètres du site')} />
-    <section className="wrap admin-body">
-      {dashboardNav}
-      {tab === 'cv' ? <Applications locale={locale} search={typeof query.q === 'string' ? query.q : ''} status={query.status} updated={query.misajour} />
-        : <SiteSettings locale={locale} saved={query.enregistre === '1'} invalid={query.invalide === '1'} />}
-    </section></>;
+  const tabs = [
+    ['demandes', 'Suivi des demandes', ClipboardList],
+    ['cv', 'Candidatures et CV', FileText],
+    ['parametres', 'Paramètres du site', Settings2],
+  ] as const;
+  const title = tabs.find(([key]) => key === tab)?.[1] || 'Suivi des demandes';
+  const dashboard = (content: ReactNode) => <section className="wrap admin-body admin-dashboard">
+    <aside className="admin-sidebar">
+      <span className="admin-sidebar-label">{t('Administration')}</span>
+      <nav aria-label={t('Administration')}>
+        {tabs.map(([key, label, Icon]) => <a key={key} href={localPath(locale, '/admin' + (key === 'demandes' ? '' : '?onglet=' + key))}
+          aria-current={key === tab ? 'page' : undefined}><Icon size={17} aria-hidden /><span>{t(label)}</span></a>)}
+      </nav>
+      <form method="post" action={localPath(locale, '/admin/session')}>
+        <button name="action" value="logout"><LogOut size={16} aria-hidden />{t('Se déconnecter')}</button>
+      </form>
+    </aside>
+    <div className="admin-main"><h1>{t(title)}</h1>{content}</div>
+  </section>;
+  if (tab === 'cv') return dashboard(<Applications locale={locale} search={typeof query.q === 'string' ? query.q : ''} status={query.status} updated={query.misajour} />);
+  if (tab === 'parametres') return dashboard(<SiteSettings locale={locale} saved={query.enregistre === '1'} invalid={query.invalide === '1'} />);
 
   const rows = await requests();
   const quotes = rows.filter(row => row.kind === 'devis');
   const search = typeof query.q === 'string' ? query.q.trim().toLocaleLowerCase('fr') : '';
   const filtered = rows.filter(row => (!query.status || row.status === query.status) && (!query.type || row.kind === query.type)
     && (!search || [row.reference, row.fields, row.services].some(value => value.toLocaleLowerCase('fr').includes(search))));
-  return <><Intro label={t("Administration")} title={t("Suivi des demandes")} /><section className="wrap admin-body">
-    {dashboardNav}
+  return dashboard(<>
     <dl className="metrics"><div><dt>{t("Total devis")}</dt><dd>{quotes.length}</dd></div>{statuses.map(status => <div key={status}><dt>{t(status)}</dt><dd>{quotes.filter(row => row.status === status).length}</dd></div>)}</dl>
     <form className="admin-filters" method="get" action={localPath(locale, "/admin")}>
       <div className="field"><label htmlFor="q">{t("Recherche")}</label><input id="q" name="q" defaultValue={query.q} placeholder={t("Nom, email ou référence")} /></div>
@@ -62,5 +70,5 @@ export default async function Admin({ searchParams, params }: { searchParams: Pr
         <form className="status-form" method="post" action={localPath(locale, "/admin/statut")}><input type="hidden" name="reference" value={row.reference} /><div className="field"><label htmlFor={'status-' + row.reference}>{t("Statut de la demande")}</label><select id={'status-' + row.reference} name="status" defaultValue={row.status}>{statuses.map(status => <option key={status} value={status}>{t(status)}</option>)}</select></div><button className="button">{t("Enregistrer")}</button></form>
       </details>;
     })}</div>
-  </section></>;
+  </>);
 }

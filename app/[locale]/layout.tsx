@@ -27,5 +27,5 @@ export default async function Layout({ children, params }: { children: React.Rea
     ...(company.site && { url: company.site }), ...(settings.phone && { telephone: settings.phone }),
     ...(settings.email && { email: settings.email }), ...(settings.address && { address: settings.address }),
     hasOfferCatalog: { '@type': 'OfferCatalog', name: t('Services aux entreprises'), itemListElement: services.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: t(s.title), areaServed: 'Maroc' } })) } };
-  return <html lang={locale + "-MA"} dir={locale === "ar" ? "rtl" : "ltr"}><body><a className="skip" href="#contenu">{t('Aller au contenu')}</a><Nav locale={locale} /><main id="contenu">{children}</main><Footer locale={locale} social={settings.social} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, '\\u003c') }} /></body></html>;
+  return <html lang={locale + "-MA"} dir={locale === "ar" ? "rtl" : "ltr"}><body><a className="skip" href="#contenu">{t('Aller au contenu')}</a><Nav locale={locale} /><main id="contenu">{children}</main><Footer locale={locale} social={settings.social} phones={[settings.phone, settings.phoneSecondary]} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, '\\u003c') }} /></body></html>;
 }
