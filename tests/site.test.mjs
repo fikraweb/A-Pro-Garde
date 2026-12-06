@@ -124,7 +124,7 @@ test('Les deux boutons du hero restent visibles sans défilement', async () => {
       for (const path of ['/', '/ar']) {
         await page.goto(origin + path);
         await page.evaluate(() => document.fonts.ready);
-        const buttons = page.locator('.hero-actions a');
+        const buttons = page.locator('.hero-actions a:visible');
         assert.equal(await buttons.count(), 2);
         const visible = await buttons.evaluateAll(links => links.every(link => {
           const { top, bottom, left, right } = link.getBoundingClientRect();

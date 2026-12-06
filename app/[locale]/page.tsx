@@ -1,6 +1,6 @@
 import { getTranslation, type LocaleProps } from '../../lib/locale';
 import { localPath } from '../../lib/locale';
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { CTA, Eyebrow, FinalCTA, Photo, ProjectGrid } from '../../components/shared';
@@ -9,13 +9,13 @@ import { pageMeta } from '../../lib/seo';
 
 export async function generateMetadata({ params }: LocaleProps) { return pageMeta('Gardiennage, nettoyage et jardinage au Maroc', 'A PRO GARDE accompagne les entreprises et administrations dans le gardiennage, le nettoyage professionnel et l’entretien de leurs espaces verts.', '/', (await params).locale); }
 
+const desktopHero = getImageProps({ src: company.heroImage, alt: '', width: 746, height: 684, sizes: '56vw', loading: 'eager', fetchPriority: 'high' }).props;
+const mobileHero = getImageProps({ src: company.mobileHeroImage, alt: '', width: 704, height: 590, sizes: '(max-width: 440px) 95vw, 440px' }).props;
+
 export default async function Home({ params }: LocaleProps) {
   const { locale, t } = getTranslation((await params).locale);
   return <>
     <section className="hero">
-      <div className="hero-photo">
-        <Image src={company.heroImage} alt="" width={746} height={684} sizes="(max-width: 820px) 100vw, 56vw" preload />
-      </div>
       <div className="wrap hero-content">
         <div className="hero-copy">
           <Eyebrow>{t('Services aux entreprises · Maroc')}</Eyebrow>
@@ -24,10 +24,18 @@ export default async function Home({ params }: LocaleProps) {
             <em>{t('Vous avancez sereinement.')}</em>
           </h1>
           <p>{t('Des solutions professionnelles de gardiennage, nettoyage et entretien des espaces verts pour les entreprises, les administrations et les professionnels.')}</p>
-          <div className="hero-actions">
+          <div className="hero-actions hero-actions-desktop">
             <Link href="#expertises" className="button">{t('Découvrir nos services')} <ArrowUpRight size={18} aria-hidden /></Link>
             <CTA locale={locale} href="/contact" muted>{t('Contactez-nous')}</CTA>
           </div>
+        </div>
+        <picture className="hero-photo">
+          <source media="(max-width: 820px)" srcSet={mobileHero.srcSet} sizes={mobileHero.sizes} width={704} height={590} />
+          <img {...desktopHero} />
+        </picture>
+        <div className="hero-actions hero-actions-mobile">
+          <CTA locale={locale} href="/demande-de-devis">{t('Demander un devis')}</CTA>
+          <Link href="#expertises" className="button button-outline">{t('Nos expertises')}</Link>
         </div>
       </div>
     </section>
