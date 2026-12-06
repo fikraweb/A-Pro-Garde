@@ -49,7 +49,8 @@ body:has(.hero) .nav { margin-bottom: -76px; }
 .nav-links > a:hover, .nav-links > a[aria-current], .nav-dropdown > button:hover { color: var(--lime); }
 .nav-dropdown { position: relative; }
 .nav-dropdown button { display: flex; align-items: center; gap: 6px; }
-.dropdown { position: absolute; top: calc(100% + 9px); left: -12px; display: grid; padding: 8px; width: max-content; background: var(--navy); border: 1px solid #ffffff32; box-shadow: 0 8px 24px #0003; }
+.dropdown { position: absolute; top: calc(100% + 9px); inset-inline-start: -12px; display: grid; padding: 8px; width: max-content; background: var(--navy); border: 1px solid #ffffff32; box-shadow: 0 8px 24px #0003; }
+.dropdown[hidden] { display: none; }
 .dropdown a { padding: 12px; }
 .dropdown a:hover { background: #ffffff14; color: var(--lime); }
 .nav-action .button { min-height: 42px; padding: 8px 13px; }
@@ -324,7 +325,7 @@ body:has(.hero) .nav { margin-bottom: -76px; }
   body:has(.hero) .nav { margin-bottom: -65px; }
   .nav-links { display: none; }
   .mobile-toggle { display: grid; place-items: center; width: 45px; height: 45px; border: 1px solid #ffffff63; }
-  .nav-links.is-open { display: grid; gap: 0; position: absolute; inset: 65px 0 auto; background: var(--navy); padding: 10px var(--gutter) 26px; box-shadow: 0 16px 20px #0004; animation: appear .25s both; }
+  .nav-links.is-open { display: grid; gap: 0; position: absolute; inset: 65px 0 auto; background: var(--navy); max-height: calc(100dvh - 65px); overflow-y: auto; padding: 10px var(--gutter) 26px; box-shadow: 0 16px 20px #0004; animation: appear .25s both; }
   .nav-links > a, .nav-dropdown > button { display: flex; width: 100%; font-size: 1rem; padding: 15px 0; border-bottom: 1px solid #ffffff40; }
   .nav-action { margin-top: 16px; }
   .dropdown { position: static; width: auto; margin-top: 6px; box-shadow: none; }

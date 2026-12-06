@@ -82,19 +82,25 @@ test('Pages, navigation, images, disponibilité mobile et liens internes', async
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   const routes = ['/', '/a-propos', '/services', '/services/gardiennage', '/services/nettoyage', '/services/jardinage',
     '/realisations', '/recrutement', '/demande-de-devis', '/contact', '/confidentialite', '/mentions-legales', '/admin'];
-  for (const width of [1440, 768, 390, 320]) {
+  const localizedRoutes = [...routes, ...routes.map(route => route === '/' ? '/ar' : '/ar' + route)];
+  for (const width of [1440, 821, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of routes) {
+    for (const route of localizedRoutes) {
       assert.equal((await page.goto(origin + route)).status(), 200, route);
       assert.equal(await page.locator('h1').count(), 1, route);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), route + ' à ' + width);
       const images = await page.locator('main img').evaluateAll(async items => {
-        await Promise.all(items.map(img => { img.loading = 'eager'; return img.decode(); }));
-        return items.every(img => img.naturalWidth > 0 && img.hasAttribute('alt'));
+        const loaded = await Promise.all(items.map(async img => {
+          const copy = new Image();
+          copy.src = img.currentSrc || img.src;
+          await copy.decode();
+          return copy.naturalWidth > 0 && img.hasAttribute('alt');
+        }));
+        return loaded.every(Boolean);
       });
       assert.ok(images, route);
       const links = await page.locator('a[href^="/"]').evaluateAll(items => items.map(item => new URL(item.href).pathname));
-      assert.ok(links.every(link => routes.includes(link) || link.startsWith('/ar')), route);
+      assert.ok(links.every(link => localizedRoutes.includes(link)), route);
     }
   }
   await page.goto(origin);
@@ -112,6 +118,13 @@ test('Pages, navigation, images, disponibilité mobile et liens internes', async
     assert.equal(await page.locator('main').getByRole('link', { name: phone }).getAttribute('href'), 'tel:' + phone);
   }
   await page.goto(origin);
+  await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
+  await page.getByRole('button', { name: 'Expertises' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Jardinage & espaces verts' }).focus();
+  await page.keyboard.press('Escape');
+  assert.ok(await page.getByRole('button', { name: 'Expertises' }).evaluate(button => button === document.activeElement));
+  await page.keyboard.press('Escape');
+  assert.ok(await page.getByRole('button', { name: 'Ouvrir le menu' }).evaluate(button => button === document.activeElement));
   await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
   await page.getByRole('button', { name: 'Expertises' }).click();
   await page.getByRole('navigation').getByRole('link', { name: 'Jardinage & espaces verts' }).click();
@@ -327,8 +340,8 @@ test('Candidature PDF privée et paramètres appliqués au site', async () => {
       form.set('cv', new Blob([bytes], { type: 'application/pdf' }), 'candidature.pdf');
       return fetch(origin + '/api/recrutement', { method: 'POST', body: form, headers: { Origin: originHeader }, redirect: 'manual' });
     };
-    assert.equal((await sendFile(Buffer.from('Not a PDF'))).headers.get('location'), '/recrutement?erreur=fichier');
-    assert.equal((await sendFile(Buffer.alloc(1024 * 1024 + 1))).headers.get('location'), '/recrutement?erreur=fichier');
+    assert.equal((await sendFile(Buffer.from('Not a PDF'))).headers.get('location'), '/recrutement?erreur=fichier#candidature');
+    assert.equal((await sendFile(Buffer.alloc(1024 * 1024 + 1))).headers.get('location'), '/recrutement?erreur=fichier#candidature');
     assert.equal((await sendFile(pdf, 'https://other.example')).status, 403);
     await page.goto(origin + '/recrutement');
     const floatingWhatsApp = page.getByRole('link', { name: 'Écrire sur WhatsApp' });
@@ -345,7 +358,7 @@ test('Candidature PDF privée et paramètres appliqués au site', async () => {
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Envoyer ma candidature' }).click();
     const receipt = await page.getByRole('status').getByText(/CV-[A-F0-9]{16}/).innerText();
-    assert.equal((await sendFile(pdf)).headers.get('location'), '/recrutement?merci=' + receipt);
+    assert.equal((await sendFile(pdf)).headers.get('location'), '/recrutement?merci=' + receipt + '#candidature');
     assert.equal((await fetch(origin + '/admin/cv/' + receipt)).status, 403);
     assert.equal((await fetch(origin + '/admin/parametres', { method: 'POST' })).status, 403);
 

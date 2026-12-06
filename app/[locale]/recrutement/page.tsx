@@ -44,7 +44,8 @@ export default async function Recruitment({ params, searchParams }: LocaleProps 
         <p>{t('Référence')} <bdi>{merci}</bdi></p>
       </div> : <form className="contact-form recruit-form" method="post" encType="multipart/form-data" action={'/api/recrutement?lang=' + locale}>
         {erreur && <p className="error" role="alert">{t(erreur === 'fichier' ? 'Ajoutez un CV en PDF de 1 Mo maximum.'
-          : erreur === 'limite' ? 'Trop de tentatives. Réessayez dans quelques minutes.' : 'Vérifiez les champs et confirmez votre accord.')}</p>}
+          : erreur === 'limite' ? 'Trop de tentatives. Réessayez dans quelques minutes.'
+          : erreur === 'service' ? 'L’envoi est momentanément indisponible. Réessayez.' : 'Vérifiez les champs et confirmez votre accord.')}</p>}
         <div className="fields">
           <label className="field">{t('Nom complet')} <input name="name" required autoComplete="name" maxLength={120} /></label>
           <label className="field">{t('Email')} <input name="email" required type="email" dir="ltr" autoComplete="email" maxLength={180} /></label>

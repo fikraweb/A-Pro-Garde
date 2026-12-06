@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
   const locale = request.nextUrl.searchParams.get('lang') === 'ar' ? 'ar' : 'fr';
   const recruitment = localPath(locale, '/recrutement');
   const redirect = (query: string) => new NextResponse(null, {
-    status: 303, headers: { Location: recruitment + query, 'Cache-Control': 'no-store' },
+    status: 303, headers: { Location: recruitment + query + '#candidature', 'Cache-Control': 'no-store' },
   });
   const form = await readForm(request, maxCvSize + 16_384);
   if (!form) return redirect('?erreur=fichier');
@@ -34,12 +34,17 @@ export async function POST(request: NextRequest) {
   const cv = new Uint8Array(await file.arrayBuffer());
   if (new TextDecoder().decode(cv.subarray(0, 5)) !== '%PDF-') return redirect('?erreur=fichier');
 
-  const ip = request.headers.get('cf-connecting-ip');
-  if (ip) {
-    const key = createHash('sha256').update(ip).digest('hex');
-    if (!await acceptAttempt('recruitment-' + key, 12, 3600_000)) return redirect('?erreur=limite');
+  try {
+    const ip = request.headers.get('cf-connecting-ip');
+    if (ip) {
+      const key = createHash('sha256').update(ip).digest('hex');
+      if (!await acceptAttempt('recruitment-' + key, 12, 3600_000)) return redirect('?erreur=limite');
+    }
+    const filename = file.name.split(/[\\/]/).pop()?.replace(/[\x00-\x1f\x7f]/g, '').slice(0, 140) || 'CV.pdf';
+    const reference = await saveApplication(fields, filename, cv);
+    return redirect('?merci=' + reference);
+  } catch (error) {
+    console.error('Stockage des candidatures indisponible', error);
+    return redirect('?erreur=service');
   }
-  const filename = file.name.split(/[\\/]/).pop()?.replace(/[\x00-\x1f\x7f]/g, '').slice(0, 140) || 'CV.pdf';
-  const reference = await saveApplication(fields, filename, cv);
-  return redirect('?merci=' + reference);
 }
