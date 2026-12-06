@@ -5,7 +5,7 @@ import { localPath, translate, type Locale } from '../lib/locale';
 import { company, services } from '../lib/company';
 
 export function Brand({ locale }: { locale: Locale }) {
-  return <Link href={localPath(locale, "/")} className="brand"><span className="brand-icon"><Image src={company.logo} alt="" width={56} height={50} /></span><span><bdi>A PRO GARDE</bdi><small>{translate(locale, "Services aux entreprises")}</small></span></Link>;
+  return <Link href={localPath(locale, "/")} className="brand"><span className="brand-icon"><Image src={company.logo} alt="" unoptimized width={56} height={50} /></span><span><bdi>A PRO GARDE</bdi><small>{translate(locale, "Services aux entreprises")}</small></span></Link>;
 }
 export function CTA({ href = '/demande-de-devis', children, muted = false, locale }: { href?: string; children?: React.ReactNode; muted?: boolean; locale: Locale }) {
   return <Link className={'button ' + (muted ? 'button-outline' : '')} href={localPath(locale, href)}>{children ?? translate(locale, "Demander un devis")}<ArrowUpRight size={19} aria-hidden /></Link>;

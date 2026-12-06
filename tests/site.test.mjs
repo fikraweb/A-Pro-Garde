@@ -97,6 +97,16 @@ test('Pages, navigation, images, disponibilité mobile et liens internes', async
       assert.ok(links.every(link => routes.includes(link) || link.startsWith('/ar')), route);
     }
   }
+  await page.goto(origin);
+  const servicePhotos = page.locator('#expertises .service-image img');
+  assert.equal(await servicePhotos.count(), 3);
+  const photos = await servicePhotos.evaluateAll(async images => Promise.all(images.map(async image => {
+    image.loading = 'eager';
+    await image.decode();
+    const { width, height } = image.getBoundingClientRect();
+    return width > 0 && height > 0 && image.naturalWidth > 0;
+  })));
+  assert.ok(photos.every(Boolean));
   await page.goto(origin + '/contact');
   for (const phone of ['0667775010', '0670736284']) {
     assert.equal(await page.locator('main').getByRole('link', { name: phone }).getAttribute('href'), 'tel:' + phone);

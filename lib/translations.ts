@@ -1,4 +1,5 @@
 export const arabic: Record<string, string> = {
+  'Entrée d’un bâtiment professionnel avec un agent de sécurité et un espace paysager': 'مدخل مبنى مهني مع عنصر حراسة ومساحة خضراء',
   'Découvrir nos services': 'اكتشفوا خدماتنا',
   'Contactez-nous': 'تواصلوا معنا',
   'Services aux entreprises · Maroc': 'خدمات للشركات · المغرب',

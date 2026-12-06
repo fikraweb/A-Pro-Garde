@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { CTA, Eyebrow, FinalCTA, Photo, ProjectGrid } from '../../components/shared';
-import { company, commitments, services, steps } from '../../lib/company';
+import { commitments, services, steps } from '../../lib/company';
 import { pageMeta } from '../../lib/seo';
 
 export async function generateMetadata({ params }: LocaleProps) { return pageMeta('Gardiennage, nettoyage et jardinage au Maroc', 'A PRO GARDE accompagne les entreprises et administrations dans le gardiennage, le nettoyage professionnel et l’entretien de leurs espaces verts.', '/', (await params).locale); }
@@ -32,11 +32,9 @@ export default async function Home({ params }: LocaleProps) {
           </div>
         </div>
         <div className="hero-art">
-          <div className="hero-art-photos">
-            {services.map(service => <Photo key={service.slug} src={service.image} alt="" sizes="(max-width: 820px) 28vw, 15vw" />)}
-          </div>
-          <Image className="hero-crest" src={company.logo} alt={company.name} width={448} height={400}
-            sizes="(max-width: 820px) 24vw, 12vw" preload />
+          <Image src="/images/hero-campus.webp"
+            alt={t('Entrée d’un bâtiment professionnel avec un agent de sécurité et un espace paysager')}
+            width={1152} height={864} unoptimized preload />
         </div>
         <div className="hero-actions hero-actions-mobile">
           <CTA locale={locale} href="/demande-de-devis">{t('Demander un devis')}</CTA>
@@ -47,8 +45,17 @@ export default async function Home({ params }: LocaleProps) {
     <section className="section wrap" id="expertises">
       <div className="section-heading"><div><Eyebrow>{t("Nos expertises")}</Eyebrow><h2>{t("Trois métiers.")}<br />{t("Des espaces maîtrisés.")}</h2></div><p>{t("De l’entrée du bâtiment jusqu’aux espaces extérieurs, nous adaptons nos prestations aux usages de chaque site.")}</p></div>
       <div className="service-grid">
-        {services.map(s => <article key={s.slug} className={'service-tile service-' + s.slug}>
-          <Photo src={s.image} alt={t(s.alt)} /><div className="tile-content"><div><h3>{t(s.title)}</h3><p>{t(s.headline)} {t(s.description)}</p><Link className="text-link" href={localPath(locale, '/services/' + s.slug)}>{t("Découvrir le service")} <ArrowUpRight size={20} aria-hidden /></Link></div></div>
+        {services.map(service => <article key={service.slug} className="service-tile">
+          <div className="service-image">
+            <Image src={service.image} alt={t(service.alt)} width={887} height={444} unoptimized />
+          </div>
+          <div className="tile-content">
+            <h3>{t(service.title)}</h3>
+            <p>{t(service.headline)} {t(service.description)}</p>
+            <Link className="text-link" href={localPath(locale, '/services/' + service.slug)}>
+              {t('Découvrir le service')} <ArrowUpRight size={18} aria-hidden />
+            </Link>
+          </div>
         </article>)}
       </div>
     </section>
