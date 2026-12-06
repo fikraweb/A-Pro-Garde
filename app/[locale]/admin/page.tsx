@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Applications, SiteSettings } from './sections';
 import { getTranslation, type LocaleProps } from '../../../lib/locale';
 import { localPath } from '../../../lib/locale';
@@ -29,8 +28,8 @@ export default async function Admin({ searchParams, params }: { searchParams: Pr
   const tabs = [['demandes', 'Suivi des demandes'], ['cv', 'Candidatures et CV'], ['parametres', 'Paramètres du site']] as const;
   const dashboardNav = <div className="admin-toolbar">
     <nav aria-label={t('Administration')}>
-      {tabs.map(([key, label]) => <Link key={key} href={localPath(locale, '/admin' + (key === 'demandes' ? '' : '?onglet=' + key))}
-        aria-current={key === tab ? 'page' : undefined}>{t(label)}</Link>)}
+      {tabs.map(([key, label]) => <a key={key} href={localPath(locale, '/admin' + (key === 'demandes' ? '' : '?onglet=' + key))}
+        aria-current={key === tab ? 'page' : undefined}>{t(label)}</a>)}
     </nav>
     <form method="post" action={localPath(locale, '/admin/session')}><button className="button button-outline" name="action" value="logout">{t('Se déconnecter')}</button></form>
   </div>;
