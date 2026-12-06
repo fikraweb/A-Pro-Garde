@@ -427,3 +427,26 @@ body:has(.hero) .nav { margin-bottom: -76px; }
   .brand { font-size: .88rem; }
   .brand small { font-size: .4rem; }
 }
+
+.recruitment { margin-bottom: 72px; max-width: 760px; }
+.recruitment .contact-form { display: grid; gap: 18px; }
+.recruitment input[type="file"] { padding-block: 9px; }
+.consent { display: flex; gap: 9px; align-items: flex-start; font-size: .88rem; }
+.consent input { margin-top: .24em; }
+.admin-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 24px; }
+.admin-toolbar nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-toolbar nav a { padding: 12px 14px; border: 1px solid var(--line); font-size: .86rem; font-weight: 700; }
+.admin-toolbar nav a[aria-current="page"] { background: var(--navy); color: var(--white); border-color: var(--navy); }
+.admin-cv-metrics { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+.admin-cv-filters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+.admin-settings { display: grid; gap: 18px; max-width: 900px; }
+.admin-settings fieldset { min-width: 0; }
+.admin-settings legend { padding-inline: 7px; font-weight: 700; }
+@media (max-width: 520px) {
+  .admin-cv-filters { grid-template-columns: 1fr; }
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  .nav-links { gap: 12px; }
+  .nav-inner { gap: 9px; }
+  .nav-action .button { gap: 6px; }
+}

@@ -1,3 +1,4 @@
+import { getSiteSettings } from '../../lib/site-settings';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import '@fontsource-variable/inter';
@@ -21,9 +22,10 @@ export default async function Layout({ children, params }: { children: React.Rea
   const { locale: language } = await params;
   if (language !== 'fr' && language !== 'ar') notFound();
   const { locale, t } = getTranslation(language);
+  const settings = await getSiteSettings();
   const structured = { '@context': 'https://schema.org', '@type': 'Organization', name: company.name,
-    ...(company.site && { url: company.site }), ...(company.phone && { telephone: company.phone }),
-    ...(company.email && { email: company.email }), ...(company.address && { address: company.address }),
+    ...(company.site && { url: company.site }), ...(settings.phone && { telephone: settings.phone }),
+    ...(settings.email && { email: settings.email }), ...(settings.address && { address: settings.address }),
     hasOfferCatalog: { '@type': 'OfferCatalog', name: t('Services aux entreprises'), itemListElement: services.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: t(s.title), areaServed: 'Maroc' } })) } };
-  return <html lang={locale + "-MA"} dir={locale === "ar" ? "rtl" : "ltr"}><body><a className="skip" href="#contenu">{t('Aller au contenu')}</a><Nav locale={locale} /><main id="contenu">{children}</main><Footer locale={locale} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, '\\u003c') }} /></body></html>;
+  return <html lang={locale + "-MA"} dir={locale === "ar" ? "rtl" : "ltr"}><body><a className="skip" href="#contenu">{t('Aller au contenu')}</a><Nav locale={locale} /><main id="contenu">{children}</main><Footer locale={locale} social={settings.social} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, '\\u003c') }} /></body></html>;
 }

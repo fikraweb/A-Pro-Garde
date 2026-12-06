@@ -55,9 +55,15 @@ npm test
 
 La suite démarre la version de production sur un port local avec une base SQLite temporaire et des identifiants aléatoires. Elle utilise Chromium installé sur la machine. Définissez `APG_CHROMIUM_PATH` si nécessaire ou installez le navigateur Playwright avec `npx playwright install chromium`.
 
+## Recrutement et paramètres du site
+
+Le public envoie sa candidature via `/recrutement` ou `/ar/recrutement`. Les CV sont acceptés en PDF, jusqu’à 1 Mio. Les dossiers et fichiers sont stockés dans la base utilisée par le site. Seul un administrateur connecté peut consulter ou télécharger les CV depuis `/admin?onglet=cv`.
+
+Dans `/admin?onglet=parametres`, modifiez les coordonnées, les liens publics, les textes légaux et les titres et introductions de l’accueil dans les deux langues. Les textes d’accueil vides reprennent le contenu par défaut. Les coordonnées saisies remplacent les valeurs du serveur. Les identifiants, clés d’envoi et secrets de déploiement se gèrent dans la configuration du serveur.
+
 ## Déploiement sur Cloudflare Workers
 
-Le déploiement utilise OpenNext et Cloudflare D1 pour conserver les demandes, les sessions et les limites de connexion. Les deux langues et l’administration utilisent le même Worker. Le développement Node.js continue d’utiliser SQLite localement.
+Le déploiement utilise OpenNext et Cloudflare D1 pour conserver les demandes, les candidatures, les paramètres du site, les sessions et les limites de connexion. Les deux langues et l’administration utilisent le même Worker. Le développement Node.js continue d’utiliser SQLite localement.
 
 ### Vérification locale
 

@@ -31,16 +31,16 @@ function localDb() {
   return connection;
 }
 
-type Value = string | number;
-function database() {
+type Value = string | number | Uint8Array;
+export function database() {
   if (process.env.APG_STORAGE === 'd1') {
     const { env } = getCloudflareContext();
     const binding = (env as { APG_DB?: D1Database }).APG_DB;
     if (!binding) throw new Error('Missing APG_DB D1 binding.');
     return {
-      run: async (sql: string, ...values: Value[]) => (await binding.prepare(sql).bind(...values).run()).meta.changes,
-      get: <T>(sql: string, ...values: Value[]) => binding.prepare(sql).bind(...values).first<T>(),
-      all: async <T>(sql: string, ...values: Value[]) => (await binding.prepare(sql).bind(...values).all<T>()).results,
+      run: async (sql: string, ...values: Value[]) => (await binding.prepare(sql).bind(...values.map(value => value instanceof Uint8Array ? Array.from(value) : value)).run()).meta.changes,
+      get: <T>(sql: string, ...values: Value[]) => binding.prepare(sql).bind(...values.map(value => value instanceof Uint8Array ? Array.from(value) : value)).first<T>(),
+      all: async <T>(sql: string, ...values: Value[]) => (await binding.prepare(sql).bind(...values.map(value => value instanceof Uint8Array ? Array.from(value) : value)).all<T>()).results,
     };
   }
   const sqlite = localDb();

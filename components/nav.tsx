@@ -41,7 +41,7 @@ export function Nav({ locale }: { locale: Locale }) {
         <div className="nav-dropdown"><button aria-expanded={expanded} aria-controls="services-menu" onClick={() => setExpanded(!expanded)}>{t('Expertises')} <ChevronDown size={14} /></button>
           {expanded && <div id="services-menu" className="dropdown"><Link href={localPath(locale, '/services')} onClick={close}>{t('Toutes nos expertises')}</Link>{services.map(s => <Link key={s.slug} href={localPath(locale, '/services/' + s.slug)} onClick={close}>{t(s.title)}</Link>)}</div>}
         </div>
-        {[['À propos', '/a-propos'], ['Réalisations', '/realisations'], ['Contact', '/contact']].map(([name, href]) => <Link key={href} href={localPath(locale, href)} aria-current={page === href ? 'page' : undefined} onClick={close}>{t(name)}</Link>)}
+        {[['À propos', '/a-propos'], ['Réalisations', '/realisations'], ['Contact', '/contact'], ['Recrutement', '/recrutement']].map(([name, href]) => <Link key={href} href={localPath(locale, href)} aria-current={page === href ? 'page' : undefined} onClick={close}>{t(name)}</Link>)}
         <div className="nav-action" onClick={close}><CTA locale={locale} /></div>
       </nav>
     </div>

@@ -82,7 +82,7 @@ test('Pages, navigation, images, disponibilité mobile et liens internes', async
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   const routes = ['/', '/a-propos', '/services', '/services/gardiennage', '/services/nettoyage', '/services/jardinage',
-    '/realisations', '/demande-de-devis', '/contact', '/confidentialite', '/mentions-legales', '/admin'];
+    '/realisations', '/recrutement', '/demande-de-devis', '/contact', '/confidentialite', '/mentions-legales', '/admin'];
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of routes) {
@@ -226,7 +226,7 @@ test('Version arabe, navigation bilingue et devis RTL', async () => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const routes = ['/ar', '/ar/a-propos', '/ar/services', '/ar/services/gardiennage', '/ar/services/nettoyage',
-    '/ar/services/jardinage', '/ar/realisations', '/ar/demande-de-devis', '/ar/contact', '/ar/confidentialite',
+    '/ar/services/jardinage', '/ar/realisations', '/ar/recrutement', '/ar/demande-de-devis', '/ar/contact', '/ar/confidentialite',
     '/ar/mentions-legales', '/ar/admin'];
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
@@ -293,4 +293,69 @@ test('Version arabe, navigation bilingue et devis RTL', async () => {
   await page.getByRole('heading', { name: 'تسجيل الدخول' }).waitFor();
   assert.deepEqual(errors, []);
   await page.close();
+});
+
+test('Candidature PDF privée et paramètres appliqués au site', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    const pdf = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n');
+    const sendFile = async (bytes, originHeader = origin) => {
+      const form = new FormData();
+      for (const [name, value] of Object.entries({
+        name: 'Candidat Démo', email: 'candidat@example.test', phone: '+212 600 000 009',
+        role: 'gardiennage', message: 'Disponible dès janvier.', consent: 'on',
+      })) form.set(name, value);
+      form.set('cv', new Blob([bytes], { type: 'application/pdf' }), 'candidature.pdf');
+      return fetch(origin + '/api/recrutement', { method: 'POST', body: form, headers: { Origin: originHeader }, redirect: 'manual' });
+    };
+    assert.equal((await sendFile(Buffer.from('Not a PDF'))).headers.get('location'), '/recrutement?erreur=fichier');
+    assert.equal((await sendFile(Buffer.alloc(1024 * 1024 + 1))).headers.get('location'), '/recrutement?erreur=fichier');
+    assert.equal((await sendFile(pdf, 'https://other.example')).status, 403);
+    await page.goto(origin + '/recrutement');
+    await page.getByLabel('Nom complet').fill('Candidat Démo');
+    await page.getByLabel('Email').fill('candidat@example.test');
+    await page.getByLabel('Téléphone').fill('+212 600 000 009');
+    await page.getByLabel('Poste souhaité').selectOption('gardiennage');
+    await page.getByLabel('Message', { exact: true }).fill('Disponible dès janvier.');
+    await page.locator('input[name="cv"]').setInputFiles({ name: 'candidature.pdf', mimeType: 'application/pdf', buffer: pdf });
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Envoyer ma candidature' }).click();
+    const receipt = await page.getByRole('status').getByText(/CV-[A-F0-9]{16}/).innerText();
+    assert.equal((await sendFile(pdf)).headers.get('location'), '/recrutement?merci=' + receipt);
+    assert.equal((await fetch(origin + '/admin/cv/' + receipt)).status, 403);
+    assert.equal((await fetch(origin + '/admin/parametres', { method: 'POST' })).status, 403);
+
+    await page.goto(origin + '/admin');
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Mot de passe').fill(password);
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await page.getByRole('link', { name: 'Candidatures et CV' }).click();
+    await page.getByText(receipt, { exact: false }).click();
+    assert.equal(await page.locator('details').count(), 1);
+    assert.ok(await page.getByText('Disponible dès janvier.').isVisible());
+    const url = await page.getByRole('link', { name: 'Télécharger le CV' }).getAttribute('href');
+    const download = await page.request.get(origin + url);
+    assert.equal(download.status(), 200);
+    assert.match(download.headers()['content-disposition'], /^attachment/);
+    assert.match(download.headers()['cache-control'], /no-store/);
+    assert.deepEqual(await download.body(), pdf);
+    await page.getByLabel('Statut de la candidature').selectOption('retenu');
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await page.getByRole('status').getByText('Statut enregistré.').waitFor();
+
+    await page.getByRole('link', { name: 'Paramètres du site' }).click();
+    await page.getByLabel('Email', { exact: true }).fill('entreprise@example.test');
+    await page.getByLabel('Titre principal (FR)', { exact: true }).fill('Bienvenue chez A PRO GARDE');
+    await page.getByLabel('Titre principal (AR)', { exact: true }).fill('أهلاً بكم في الموقع');
+    await page.getByRole('button', { name: 'Enregistrer les paramètres' }).click();
+    await page.getByRole('status').getByText('Paramètres enregistrés.').waitFor();
+    await page.goto(origin + '/contact');
+    assert.equal(await page.getByRole('link', { name: 'entreprise@example.test' }).getAttribute('href'), 'mailto:entreprise@example.test');
+    await page.goto(origin + '/');
+    assert.match(await page.locator('h1').innerText(), /Bienvenue chez A PRO GARDE/);
+    await page.goto(origin + '/ar');
+    assert.match(await page.locator('h1').innerText(), /أهلاً بكم في الموقع/);
+  } finally {
+    await page.close();
+  }
 });

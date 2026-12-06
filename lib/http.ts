@@ -34,3 +34,26 @@ export async function readJson(request: NextRequest) {
     stream.releaseLock();
   }
 }
+
+export async function readForm(request: NextRequest, maxBytes: number) {
+  const type = request.headers.get('content-type') || '';
+  if (!request.body || !/^(multipart\/form-data|application\/x-www-form-urlencoded)(?:;|$)/i.test(type)) return null;
+  if (Number(request.headers.get('content-length')) > maxBytes) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let length = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > maxBytes) { await reader.cancel(); return null; }
+      chunks.push(value);
+    }
+    return await new Response(new Blob(chunks), { headers: { 'content-type': type } }).formData();
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+}

@@ -1,3 +1,4 @@
+import { getSiteSettings } from '../../lib/site-settings';
 import { getTranslation, type LocaleProps } from '../../lib/locale';
 import { localPath } from '../../lib/locale';
 import { getImageProps } from 'next/image';
@@ -14,16 +15,20 @@ const mobileHero = getImageProps({ src: company.mobileHeroImage, alt: '', width:
 
 export default async function Home({ params }: LocaleProps) {
   const { locale, t } = getTranslation((await params).locale);
+  const settings = await getSiteSettings();
+  const headline = locale === 'ar' ? settings.headlineAr : settings.headlineFr;
+  const accent = locale === 'ar' ? settings.accentAr : settings.accentFr;
+  const intro = locale === 'ar' ? settings.introAr : settings.introFr;
   return <>
     <section className="hero">
       <div className="wrap hero-content">
         <div className="hero-copy">
           <Eyebrow>{t('Services aux entreprises · Maroc')}</Eyebrow>
           <h1>
-            <span>{t('Nous prenons soin de vos espaces.')}</span>
-            <em>{t('Vous avancez sereinement.')}</em>
+            <span>{headline || t('Nous prenons soin de vos espaces.')}</span>
+            <em>{accent || t('Vous avancez sereinement.')}</em>
           </h1>
-          <p>{t('Des solutions professionnelles de gardiennage, nettoyage et entretien des espaces verts pour les entreprises, les administrations et les professionnels.')}</p>
+          <p>{intro || t('Des solutions professionnelles de gardiennage, nettoyage et entretien des espaces verts pour les entreprises, les administrations et les professionnels.')}</p>
           <div className="hero-actions hero-actions-desktop">
             <Link href="#expertises" className="button">{t('Découvrir nos services')} <ArrowUpRight size={18} aria-hidden /></Link>
             <CTA locale={locale} href="/contact" muted>{t('Contactez-nous')}</CTA>
