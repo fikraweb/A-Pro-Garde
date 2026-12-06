@@ -1,4 +1,6 @@
 export const arabic: Record<string, string> = {
+  'Découvrir nos services': 'اكتشفوا خدماتنا',
+  'Contactez-nous': 'تواصلوا معنا',
   'Services aux entreprises · Maroc': 'خدمات للشركات · المغرب',
   'Services aux entreprises au Maroc': 'خدمات للشركات في المغرب',
   'Services aux entreprises': 'خدمات للشركات',

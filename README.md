@@ -4,7 +4,7 @@ Site bilingue français et arabe pour une entreprise de gardiennage, nettoyage p
 
 Le français utilise les adresses existantes. Les pages arabes utilisent le préfixe `/ar` et une mise en page de droite à gauche. Le sélecteur conserve la page et ses paramètres. Les traductions de l’interface se trouvent dans `lib/translations.ts`. Les détails d’entreprise provenant des variables d’environnement sont affichés tels qu’ils ont été saisis.
 
-Le logo fourni par A PRO GARDE est décliné dans `public/logo-apg.webp` pour la page d’accueil et dans `public/logo-mark.webp` pour la navigation.
+Le logo fourni par A PRO GARDE est décliné dans `public/logo-apg.webp` pour la version complète et dans `public/logo-mark.webp` pour la navigation. La scène de la page d’accueil reprend le visuel de référence fourni, recadré dans `public/images/hero-neon.webp`.
 
 ## Développement local
 

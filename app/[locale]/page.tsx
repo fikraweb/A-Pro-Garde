@@ -1,13 +1,10 @@
 import { getTranslation, type LocaleProps } from '../../lib/locale';
 import { localPath } from '../../lib/locale';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowUpRight, ShieldCheck, Sparkles, Leaf } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { CTA, Eyebrow, FinalCTA, Photo, ProjectGrid } from '../../components/shared';
 import { company, commitments, services, steps } from '../../lib/company';
 import { pageMeta } from '../../lib/seo';
-
-const serviceIcons = { gardiennage: ShieldCheck, nettoyage: Sparkles, jardinage: Leaf };
 
 export async function generateMetadata({ params }: LocaleProps) { return pageMeta('Gardiennage, nettoyage et jardinage au Maroc', 'A PRO GARDE accompagne les entreprises et administrations dans le gardiennage, le nettoyage professionnel et l’entretien de leurs espaces verts.', '/', (await params).locale); }
 
@@ -15,33 +12,20 @@ export default async function Home({ params }: LocaleProps) {
   const { locale, t } = getTranslation((await params).locale);
   return <>
     <section className="hero">
-      <Photo src={company.heroImage} alt="" className="hero-photo" sizes="100vw" />
-      <div className="hero-shade" />
+      <Photo src={company.heroImage} alt="" className="hero-photo" sizes="(max-width: 820px) 100vw, 56vw" priority />
       <div className="wrap hero-content">
         <div className="hero-copy">
           <Eyebrow>{t('Services aux entreprises · Maroc')}</Eyebrow>
-          <h1>{t('Nous prenons soin de vos espaces.')}<br /><em>{t('Vous avancez sereinement.')}</em></h1>
+          <h1>
+            <span>{t('Nous prenons soin de vos espaces.')}</span>
+            <em>{t('Vous avancez sereinement.')}</em>
+          </h1>
           <p>{t('Des solutions professionnelles de gardiennage, nettoyage et entretien des espaces verts pour les entreprises, les administrations et les professionnels.')}</p>
           <div className="hero-actions">
-            <CTA locale={locale}>{t('Parler de votre projet')}</CTA>
-            <Link href="#expertises" className="button button-outline">{t('Explorer nos expertises')} <ArrowDown size={17} aria-hidden /></Link>
+            <Link href="#expertises" className="button">{t('Découvrir nos services')} <ArrowUpRight size={18} aria-hidden /></Link>
+            <CTA locale={locale} href="/contact" muted>{t('Contactez-nous')}</CTA>
           </div>
         </div>
-        <div className="hero-brand">
-          <Image src={company.logoLockup} alt={company.name} width={1325} height={570} sizes="(max-width: 820px) 85vw, 47vw" preload />
-        </div>
-        <ul className="hero-services" aria-label={t('Nos expertises')}>
-          {services.map(service => {
-            const Icon = serviceIcons[service.slug];
-            return <li key={service.slug}>
-              <Link href={localPath(locale, '/services/' + service.slug)}>
-                <Icon size={19} aria-hidden />
-                <span>{t(service.title)}</span>
-                <ArrowUpRight className="hero-service-arrow" size={16} aria-hidden />
-              </Link>
-            </li>;
-          })}
-        </ul>
       </div>
     </section>
     <section className="section wrap" id="expertises">
