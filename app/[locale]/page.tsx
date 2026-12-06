@@ -3,7 +3,7 @@ import { getTranslation, type LocaleProps } from '../../lib/locale';
 import { localPath } from '../../lib/locale';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, FileText } from 'lucide-react';
 import { CTA, Eyebrow, FinalCTA, Photo, ProjectGrid } from '../../components/shared';
 import { commitments, company, services, steps } from '../../lib/company';
 import { pageMeta } from '../../lib/seo';
@@ -39,6 +39,9 @@ export default async function Home({ params }: LocaleProps) {
         <div className="hero-actions">
           <Link href="#expertises" className="button">{t('Découvrir nos services')} <ArrowUpRight size={18} aria-hidden /></Link>
           <CTA locale={locale} href="/contact" muted>{t('Contactez-nous')}</CTA>
+          <Link href={localPath(locale, '/recrutement#candidature')} className="button button-outline">
+            {t('Déposer mon CV')} <FileText size={18} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>

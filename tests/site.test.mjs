@@ -129,7 +129,7 @@ test('Pages, navigation, images, disponibilité mobile et liens internes', async
   await page.close();
 });
 
-test('Les deux boutons du hero restent visibles sans défilement', async () => {
+test('Les trois boutons du hero restent visibles sans défilement', async () => {
   const page = await browser.newPage();
   try {
     for (const viewport of [{ width: 1366, height: 633 }, { width: 320, height: 568 }]) {
@@ -138,7 +138,9 @@ test('Les deux boutons du hero restent visibles sans défilement', async () => {
         await page.goto(origin + path);
         await page.evaluate(() => document.fonts.ready);
         const buttons = page.locator('.hero-actions a:visible');
-        assert.equal(await buttons.count(), 2);
+        assert.equal(await buttons.count(), 3);
+        const recruitment = page.getByRole('link', { name: path === '/' ? 'Déposer mon CV' : 'إيداع سيرتي الذاتية' });
+        assert.equal(await recruitment.getAttribute('href'), (path === '/' ? '' : path) + '/recrutement#candidature');
         const visible = await buttons.evaluateAll(links => links.every(link => {
           const { top, bottom, left, right } = link.getBoundingClientRect();
           return top >= 0 && bottom <= innerHeight && left >= 0 && right <= innerWidth;
