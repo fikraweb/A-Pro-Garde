@@ -116,6 +116,28 @@ test('Pages, navigation, images, disponibilité mobile et liens internes', async
   await page.close();
 });
 
+test('Les deux boutons du hero restent visibles sans défilement', async () => {
+  const page = await browser.newPage();
+  try {
+    for (const viewport of [{ width: 1366, height: 633 }, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      for (const path of ['/', '/ar']) {
+        await page.goto(origin + path);
+        await page.evaluate(() => document.fonts.ready);
+        const buttons = page.locator('.hero-actions a');
+        assert.equal(await buttons.count(), 2);
+        const visible = await buttons.evaluateAll(links => links.every(link => {
+          const { top, bottom, left, right } = link.getBoundingClientRect();
+          return top >= 0 && bottom <= innerHeight && left >= 0 && right <= innerWidth;
+        }));
+        assert.ok(visible, path + ' à ' + viewport.width + '×' + viewport.height);
+      }
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test('Devis et contact en navigateur, administration et persistance après redémarrage', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(origin + '/demande-de-devis?service=gardiennage');
