@@ -42,6 +42,12 @@ export const getSiteSettings = cache(async () => {
   return row ? { ...defaults, ...JSON.parse(row.fields) as Partial<SiteSettings> } : defaults;
 });
 
+export function whatsappNumber(settings: SiteSettings) {
+  return [settings.whatsapp, settings.phone, settings.phoneSecondary]
+    .map(value => value.replace(/\D/g, '').replace(/^00/, '').replace(/^0(?=[5-7]\d{8}$)/, '212'))
+    .find(value => /^[1-9]\d{7,14}$/.test(value));
+}
+
 export async function saveSiteSettings(form: FormData) {
   const updates: Partial<SiteSettings> = {};
   for (const [key, , type, limit] of fields) {

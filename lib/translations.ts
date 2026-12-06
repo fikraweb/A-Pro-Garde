@@ -298,4 +298,8 @@ export const arabic: Record<string, string> = {
   'Les coordonnées et les CV sont utilisés pour traiter les candidatures. Leur accès est réservé aux personnes chargées du recrutement.': 'تُستخدم بيانات التواصل والسير الذاتية لمعالجة طلبات العمل. ويقتصر الاطلاع عليها على المسؤولين عن التوظيف.',
   'Envoyer par WhatsApp': 'إرسال عبر واتساب',
   'Ouvrez le message prérempli, puis appuyez sur Envoyer dans WhatsApp.': 'افتح الرسالة الجاهزة ثم اضغط على إرسال في واتساب.',
+  'Voir ma confirmation': 'عرض تأكيد الطلب',
+  'Déposer mon CV': 'إيداع سيرتي الذاتية',
+  'Candidature spontanée': 'طلب توظيف تلقائي',
+  'Votre candidature': 'طلب التوظيف',
 };

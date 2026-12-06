@@ -329,6 +329,11 @@ test('Candidature PDF privée et paramètres appliqués au site', async () => {
     assert.equal((await sendFile(Buffer.alloc(1024 * 1024 + 1))).headers.get('location'), '/recrutement?erreur=fichier');
     assert.equal((await sendFile(pdf, 'https://other.example')).status, 403);
     await page.goto(origin + '/recrutement');
+    const floatingWhatsApp = page.getByRole('link', { name: 'Écrire sur WhatsApp' });
+    assert.equal(await floatingWhatsApp.getAttribute('href'), 'https://wa.me/212667775010');
+    await page.getByRole('link', { name: 'Déposer mon CV' }).click();
+    assert.equal(new URL(page.url()).hash, '#candidature');
+    assert.ok(await floatingWhatsApp.isVisible());
     await page.getByLabel('Nom complet').fill('Candidat Démo');
     await page.getByLabel('Email').fill('candidat@example.test');
     await page.getByLabel('Téléphone').fill('+212 600 000 009');

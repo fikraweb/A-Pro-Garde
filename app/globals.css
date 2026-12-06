@@ -423,9 +423,6 @@ body:has(.hero) .nav { margin-bottom: -76px; }
   .brand small { font-size: .4rem; }
 }
 
-.recruitment { margin-bottom: 72px; max-width: 760px; }
-.recruitment .contact-form { display: grid; gap: 18px; }
-.recruitment input[type="file"] { padding-block: 9px; }
 .consent { display: flex; gap: 9px; align-items: flex-start; font-size: .88rem; }
 .consent input { margin-top: .24em; }
 .admin-cv-metrics { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
@@ -489,4 +486,94 @@ body:has(.hero) .nav { margin-bottom: -76px; }
 }
 @media (max-width: 560px) {
   .service-grid { grid-template-columns: 1fr; }
+}
+
+.whatsapp-float {
+  position: fixed;
+  z-index: 14;
+  inset-inline-end: max(17px, env(safe-area-inset-right));
+  bottom: max(17px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 52px;
+  padding-inline: 15px;
+  border: 1px solid #8ce8ad70;
+  border-radius: 28px;
+  color: #fff;
+  background: #14633d;
+  box-shadow: 0 8px 26px #101c2c38;
+  font-size: .84rem;
+  font-weight: 720;
+  transition: background .2s, transform .2s;
+}
+[dir="rtl"] .whatsapp-float { inset-inline-end: max(17px, env(safe-area-inset-left)); }
+.whatsapp-symbol { display: grid; place-items: center; }
+.whatsapp-symbol > svg { grid-area: 1 / 1; }
+.whatsapp-float:hover { background: #0c4b2b; transform: translateY(-3px); }
+body:has(.admin-login, .admin-dashboard) .whatsapp-float { display: none; }
+
+.recruit-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--white);
+  background: var(--navy);
+}
+.recruit-backdrop, .recruit-backdrop::after { position: absolute; inset: 0; }
+.recruit-backdrop { z-index: -1; }
+.recruit-backdrop img { object-fit: cover; object-position: center 47%; animation: hero-camera 1.7s ease-out both; }
+.recruit-backdrop::after {
+  content: '';
+  background: linear-gradient(to right, #101c2cfa 10%, #101c2cd9 42%, #101c2c32 100%);
+}
+[dir="rtl"] .recruit-backdrop::after { background: linear-gradient(to left, #101c2cfa 10%, #101c2cd9 42%, #101c2c32 100%); }
+.recruit-hero-copy { padding-block: clamp(50px, 8vw, 108px); animation: hero-arrive .52s ease-out both; }
+.recruit-hero .eyebrow { color: var(--lime); }
+.recruit-hero .eyebrow > span { background: var(--lime); }
+.recruit-hero h1 { max-width: 13ch; font-size: clamp(43px, 6.3vw, 94px); line-height: 1.02; letter-spacing: -.065em; }
+[dir="rtl"] .recruit-hero h1 { letter-spacing: 0; line-height: 1.19; }
+.recruit-hero p { color: #e2e9eb; margin-block: 15px 21px; }
+.recruit-page .recruitment {
+  display: grid;
+  grid-template-columns: minmax(230px, .8fr) minmax(0, 1.5fr);
+  gap: clamp(28px, 6vw, 90px);
+  align-items: start;
+  padding-block: clamp(31px, 6vw, 83px);
+  scroll-margin-top: 76px;
+}
+.recruit-intro h2 { font-size: clamp(33px, 4vw, 56px); }
+.recruit-services { padding: 0; margin-top: 24px; list-style: none; }
+.recruit-services li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 13px;
+  align-items: center;
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.recruit-services .photo { aspect-ratio: 1.75; }
+.recruit-services img { transition: transform .45s ease; }
+.recruit-services li:hover img { transform: scale(1.08); }
+.recruitment .recruit-form { display: grid; gap: 18px; border-block-start: 3px solid var(--green); }
+.recruitment .recruit-upload { padding: 14px; background: #eef2e9; border: 1px dashed #899a89; }
+.recruit-upload input[type="file"] { min-width: 0; max-width: 100%; padding-block: 7px; background: white; }
+.recruit-upload ::file-selector-button { margin-inline-end: 9px; padding: 5px 8px; border: 0; background: var(--lime); color: var(--navy); cursor: pointer; }
+@media (max-width: 720px) {
+  .whatsapp-float { padding-inline: 0; }
+  .whatsapp-label { display: none; }
+  .recruit-page .recruitment { grid-template-columns: 1fr; scroll-margin-top: 65px; }
+  .recruit-services li { grid-template-columns: 64px minmax(0, 1fr); }
+  .recruit-backdrop::after, [dir="rtl"] .recruit-backdrop::after { background: linear-gradient(85deg, #101c2cf5, #101c2c85); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .recruit-form { animation: hero-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  }
+  .route-entry { animation: route-fade .3s ease-out; }
+  @keyframes route-fade { from { opacity: .76; } to { opacity: 1; } }
 }

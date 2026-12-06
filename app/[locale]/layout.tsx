@@ -1,4 +1,5 @@
-import { getSiteSettings } from '../../lib/site-settings';
+import { getSiteSettings, whatsappNumber } from '../../lib/site-settings';
+import { MessageCircle, Phone } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import '@fontsource-variable/inter';
@@ -23,9 +24,12 @@ export default async function Layout({ children, params }: { children: React.Rea
   if (language !== 'fr' && language !== 'ar') notFound();
   const { locale, t } = getTranslation(language);
   const settings = await getSiteSettings();
+  const whatsapp = whatsappNumber(settings);
   const structured = { '@context': 'https://schema.org', '@type': 'Organization', name: company.name,
     ...(company.site && { url: company.site }), ...(settings.phone && { telephone: settings.phone }),
     ...(settings.email && { email: settings.email }), ...(settings.address && { address: settings.address }),
     hasOfferCatalog: { '@type': 'OfferCatalog', name: t('Services aux entreprises'), itemListElement: services.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: t(s.title), areaServed: 'Maroc' } })) } };
-  return <html lang={locale + "-MA"} dir={locale === "ar" ? "rtl" : "ltr"}><body><a className="skip" href="#contenu">{t('Aller au contenu')}</a><Nav locale={locale} /><main id="contenu">{children}</main><Footer locale={locale} social={settings.social} phones={[settings.phone, settings.phoneSecondary]} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, '\\u003c') }} /></body></html>;
+  return <html lang={locale + "-MA"} dir={locale === "ar" ? "rtl" : "ltr"}><body><a className="skip" href="#contenu">{t('Aller au contenu')}</a><Nav locale={locale} /><main id="contenu">{children}</main><Footer locale={locale} social={settings.social} phones={[settings.phone, settings.phoneSecondary]} />{whatsapp && <a className="whatsapp-float" href={'https://wa.me/' + whatsapp} target="_blank" rel="noreferrer" aria-label={t('Écrire sur WhatsApp')}>
+    <span className="whatsapp-symbol" aria-hidden="true"><MessageCircle size={27} /><Phone size={13} /></span><span className="whatsapp-label" aria-hidden="true">WhatsApp</span>
+  </a>}<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, '\\u003c') }} /></body></html>;
 }
