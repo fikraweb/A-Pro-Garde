@@ -20,7 +20,7 @@ Le site, le devis et le formulaire de contact fonctionnent avec SQLite sans serv
 
 ## Administration
 
-Renseignez `ADMIN_EMAIL` dans la configuration du serveur. Utilisez un mot de passe robuste et générez le hash scrypt sans saisir le mot de passe dans une commande enregistrée dans l’historique :
+Utilisez un mot de passe robuste et générez le hash scrypt sans saisir le mot de passe dans une commande enregistrée dans l’historique :
 
 ```bash
 read -rsp 'Mot de passe administrateur : ' apg_admin_password
@@ -29,7 +29,7 @@ unset apg_admin_password
 printf '\n'
 ```
 
-Copiez le hash dans `ADMIN_PASSWORD_HASH` via la configuration du serveur, puis redémarrez. Connectez-vous sur `/admin`. Les deux formulaires alimentent le tableau de bord. Les totaux de l’aperçu comptent les devis. Les filtres permettent aussi de retrouver les messages de contact. Déployez derrière HTTPS et appliquez une limite de requêtes à l’entrée selon le trafic attendu.
+Copiez le hash dans `ADMIN_PASSWORD_HASH` via la configuration du serveur, puis redémarrez. Connectez-vous sur `/admin` avec le mot de passe choisi. Les deux formulaires alimentent le tableau de bord. Les totaux de l’aperçu comptent les devis. Les filtres permettent aussi de retrouver les messages de contact. Déployez derrière HTTPS et appliquez une limite de requêtes à l’entrée selon le trafic attendu.
 
 ## Production et données
 
@@ -81,7 +81,7 @@ Cette suite démarre un Worker local avec une base D1 temporaire, applique les m
 2. Créez la base avec `npx wrangler d1 create a-pro-garde`. Copiez son `database_id` dans l’entrée `APG_DB` de `wrangler.jsonc`. Si une base existe déjà pour ce site, utilisez son identifiant.
 3. Appliquez les migrations avec `npx wrangler d1 migrations apply APG_DB --remote`. Si une instance Node.js contient des demandes réelles, prévoyez leur transfert sécurisé vers D1 avant de basculer le trafic.
 4. Définissez `SITE_URL` et les variables publiques de l’entreprise dans `vars` de `wrangler.jsonc`. Utilisez l’origine HTTPS du domaine public, ou celle du sous-domaine `workers.dev` du compte.
-5. Exécutez `npm run cloudflare:build` puis `npm run cloudflare:deploy`. Ajoutez ensuite `ADMIN_EMAIL` et `ADMIN_PASSWORD_HASH` via les secrets Workers, par exemple avec `npx wrangler secret put ADMIN_PASSWORD_HASH`. Ajoutez les secrets et paramètres Resend si vous souhaitez activer les notifications.
+5. Exécutez `npm run cloudflare:build` puis `npm run cloudflare:deploy`. Ajoutez ensuite `ADMIN_PASSWORD_HASH` dans les secrets Workers avec `npx wrangler secret put ADMIN_PASSWORD_HASH`. Ajoutez les secrets et paramètres Resend si vous souhaitez activer les notifications.
 6. Ouvrez l’adresse HTTPS renvoyée par Wrangler, vérifiez la page d’accueil, `/ar`, un envoi de devis et la connexion à `/admin`. Un domaine personnalisé se configure dans les paramètres du Worker.
 
 Dans un environnement à accès Internet restreint, l’API de publication exige l’accès à `api.cloudflare.com`.

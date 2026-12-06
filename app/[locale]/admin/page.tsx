@@ -17,8 +17,7 @@ export default async function Admin({ searchParams, params }: { searchParams: Pr
   const query = await searchParams;
   if (!await authenticated()) return <><Intro label={t("Administration")} title={t("Connexion")} /><section className="wrap admin-login">
     {adminConfigured() ? <form method="post" action={localPath(locale, "/admin/session")}>
-      {query.error && <p className="error" role="alert">{t(query.error === 'limite' ? 'Trop de tentatives. Réessayez dans quelques minutes.' : 'Identifiants incorrects.')}</p>}
-      <div className="field"><label htmlFor="admin-email">{t("Email")}</label><input dir="ltr" id="admin-email" name="email" type="email" required autoComplete="username" /></div>
+      {query.error && <p className="error" role="alert">{t(query.error === 'limite' ? 'Trop de tentatives. Réessayez dans quelques minutes.' : 'Mot de passe incorrect.')}</p>}
       <div className="field"><label htmlFor="admin-password">{t("Mot de passe")}</label><input id="admin-password" name="password" type="password" maxLength={256} required autoComplete="current-password" /></div>
       <button className="button">{t("Se connecter")}</button>
     </form> : <p>{t("L’accès administrateur doit être configuré dans l’environnement du serveur.")}</p>}

@@ -1,7 +1,7 @@
 import { localPath, getTranslation, type LocaleProps } from '../../../../lib/locale';
 import { NextRequest, NextResponse } from 'next/server';
-import { checkCredentials, sessionCookie } from '../../../../lib/auth';
-import { sameOrigin } from '../../../../lib/http';
+import { checkAdminPassword, sessionCookie } from '../../../../lib/auth';
+import { readForm, sameOrigin } from '../../../../lib/http';
 import { acceptAttempt, closeSession, openSession } from '../../../../lib/store';
 
 function redirect(path: string) {
@@ -13,7 +13,8 @@ export async function POST(request: NextRequest, { params }: LocaleProps) {
   const admin = localPath(locale, '/admin');
   if (!sameOrigin(request)) return new NextResponse(null, { status: 403 });
   if (Number(request.headers.get('content-length')) > 8192) return new NextResponse(null, { status: 413 });
-  const data = await request.formData();
+  const data = await readForm(request, 8192);
+  if (!data) return new NextResponse(null, { status: 400 });
   const current = request.cookies.get(sessionCookie)?.value;
   if (data.get('action') === 'logout') {
     await closeSession(current);
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest, { params }: LocaleProps) {
     return response;
   }
   if (!await acceptAttempt('admin-login', 10, 10 * 60 * 1000)) return redirect(admin + '?error=limite');
-  if (!await checkCredentials(String(data.get('email') || ''), String(data.get('password') || ''))) return redirect(admin + '?error=connexion');
+  if (!await checkAdminPassword(String(data.get('password') || ''))) return redirect(admin + '?error=connexion');
   await closeSession(current);
   const response = redirect(admin);
   const secure = process.env.SITE_URL ? process.env.SITE_URL.startsWith('https://') : request.nextUrl.protocol === 'https:';

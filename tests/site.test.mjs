@@ -12,7 +12,6 @@ import { chromium } from 'playwright';
 const directory = mkdtempSync(join(tmpdir(), 'apg-test-'));
 const password = randomBytes(24).toString('hex');
 const salt = randomBytes(16).toString('hex');
-const email = 'admin@example.test';
 const workers = process.env.APG_TEST_TARGET === 'workers';
 const wrangler = 'node_modules/wrangler/bin/wrangler.js';
 const persist = join(directory, 'workers-state');
@@ -21,7 +20,7 @@ let output = '';
 
 async function start() {
   output = '';
-  const variables = { SITE_URL: origin, ADMIN_EMAIL: email,
+  const variables = { SITE_URL: origin,
     ADMIN_PASSWORD_HASH: salt + ':' + scryptSync(password, salt, 64).toString('hex'), RESEND_API_KEY: '' };
   const args = workers
     ? [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--persist-to', persist,
@@ -177,11 +176,10 @@ test('Devis et contact en navigateur, administration et persistance après redé
   assert.match(await page.getByRole('status').innerText(), /MSG-[A-F0-9]{16}/);
   await page.goto(origin + '/admin');
   assert.ok(await page.getByRole('heading', { name: 'Connexion' }).isVisible());
-  await page.getByLabel('Email').fill(email);
+  assert.equal(await page.locator('.admin-login input[type=email]').count(), 0);
   await page.getByLabel('Mot de passe').fill('incorrect');
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  assert.match(await page.getByText('Identifiants incorrects.').innerText(), /Identifiants incorrects/);
-  await page.getByLabel('Email').fill(email);
+  assert.match(await page.getByText('Mot de passe incorrect.').innerText(), /Mot de passe incorrect/);
   await page.getByLabel('Mot de passe').fill(password);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.getByRole('heading', { name: 'Suivi des demandes' }).waitFor();
@@ -278,7 +276,6 @@ test('Version arabe, navigation bilingue et devis RTL', async () => {
   await page.getByRole('button', { name: 'إرسال الرسالة' }).click();
   assert.match(await page.getByRole('status').innerText(), /MSG-[A-F0-9]{16}/);
   await page.goto(origin + '/ar/admin');
-  await page.getByLabel('البريد الإلكتروني').fill(email);
   await page.getByLabel('كلمة المرور').fill(password);
   await page.getByRole('button', { name: 'تسجيل الدخول' }).click();
   await page.waitForURL('**/ar/admin');
@@ -326,7 +323,6 @@ test('Candidature PDF privée et paramètres appliqués au site', async () => {
     assert.equal((await fetch(origin + '/admin/parametres', { method: 'POST' })).status, 403);
 
     await page.goto(origin + '/admin');
-    await page.getByLabel('Email').fill(email);
     await page.getByLabel('Mot de passe').fill(password);
     await page.getByRole('button', { name: 'Se connecter' }).click();
     await page.getByRole('link', { name: 'Candidatures et CV' }).click();

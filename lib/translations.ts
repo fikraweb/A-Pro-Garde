@@ -183,7 +183,7 @@ export const arabic: Record<string, string> = {
   'Statut de la demande': 'حالة الطلب',
   'Enregistrer': 'حفظ',
   'Trop de tentatives. Réessayez dans quelques minutes.': 'محاولات كثيرة. أعيدوا المحاولة بعد بضع دقائق.',
-  'Identifiants incorrects.': 'بيانات تسجيل الدخول غير صحيحة.',
+  'Mot de passe incorrect.': 'كلمة المرور غير صحيحة.',
   'Nouvelle demande': 'طلب جديد',
   'En cours': 'قيد المعالجة',
   'Devis envoyé': 'تم إرسال عرض السعر',
