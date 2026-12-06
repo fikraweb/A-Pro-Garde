@@ -1,6 +1,8 @@
 export const company = {
   name: 'A PRO GARDE',
-  logo: '/logo-3d.webp',
+  logo: '/logo-mark.webp',
+  logoLockup: '/logo-apg.webp',
+  heroImage: '/images/hero-apg.webp',
   site: process.env.SITE_URL || '',
   phone: process.env.COMPANY_PHONE || '',
   whatsapp: process.env.COMPANY_WHATSAPP || '',

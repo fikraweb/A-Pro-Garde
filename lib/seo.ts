@@ -13,6 +13,6 @@ export function pageMeta(title: string, description: string, path: string, langu
     } } : undefined,
     robots: index ? undefined : { index: false, follow: false },
     openGraph: { title: t(title) + ' | A PRO GARDE', description: t(description), url, locale: locale + '_MA', siteName: company.name,
-      images: company.site ? [absolute('/images/architecture.webp')] : undefined },
+      images: company.site ? [absolute(company.heroImage)] : undefined },
   };
 }
