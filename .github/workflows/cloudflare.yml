@@ -22,6 +22,21 @@ jobs:
       WRANGLER_SEND_METRICS: 'false'
       PLAYWRIGHT_BROWSERS_PATH: '0'
     steps:
+      - name: Check Cloudflare configuration
+        env:
+          HAS_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_ACCOUNT_ID: ${{ (secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID) != '' }}
+        run: |
+          missing=0
+          if [ "$HAS_API_TOKEN" != true ]; then
+            echo "::error title=Cloudflare configuration::CLOUDFLARE_API_TOKEN is missing in GitHub Actions secrets."
+            missing=1
+          fi
+          if [ "$HAS_ACCOUNT_ID" != true ]; then
+            echo "::error title=Cloudflare configuration::CLOUDFLARE_ACCOUNT_ID is missing in GitHub Actions secrets or variables."
+            missing=1
+          fi
+          exit "$missing"
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
