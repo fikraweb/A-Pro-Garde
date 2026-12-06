@@ -14,7 +14,7 @@ export default async function Home({ params }: LocaleProps) {
   return <>
     <section className="hero">
       <div className="hero-photo">
-        <Image src={company.heroImage} alt="" width={746} height={684} sizes="(max-width: 820px) 48vw, 56vw" preload />
+        <Image src={company.heroImage} alt="" width={746} height={684} sizes="(max-width: 820px) 100vw, 56vw" preload />
       </div>
       <div className="wrap hero-content">
         <div className="hero-copy">

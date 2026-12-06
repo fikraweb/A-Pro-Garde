@@ -268,20 +268,33 @@ body:has(.hero) .nav { margin-bottom: -76px; }
   .nav-links > a, .nav-dropdown > button { display: flex; width: 100%; font-size: 1rem; padding: 15px 0; border-bottom: 1px solid #ffffff40; }
   .nav-action { margin-top: 16px; }
   .dropdown { position: static; width: auto; margin-top: 6px; box-shadow: none; }
-  .hero { min-height: auto; align-items: stretch; }
+  .hero { min-height: min(100svh, 720px); align-items: end; }
   .hero-photo {
-    position: relative;
-    inset: auto;
+    inset: 0;
     width: 100%;
-    height: min(51vw, 29svh, 280px);
-    margin-top: 65px;
-    justify-content: center;
+    display: block;
+    container-type: normal;
   }
   .hero-photo img {
-    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
-      linear-gradient(180deg, transparent, #000 9%, #000 77%, transparent);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    mask-image: none;
   }
-  .hero-content { padding-block: 0 24px; }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg,
+      #061523b3 0%, #06152330 21%, #061523b5 40%, #061523df 62%, #061523f5 100%);
+  }
+  .hero-content {
+    padding-block: clamp(100px, 24svh, 180px) clamp(20px, 4svh, 30px);
+    text-shadow: 0 2px 12px #020810cc;
+  }
+  .hero-actions { text-shadow: none; }
   .hero-copy { width: 100%; }
   .hero h1 { font-size: clamp(29px, min(8vw, 5.5svh), 48px); }
   .section-heading, .final-inner { flex-direction: column; align-items: flex-start; gap: 16px; }
