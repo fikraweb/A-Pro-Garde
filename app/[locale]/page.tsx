@@ -1,5 +1,6 @@
 import { getTranslation, type LocaleProps } from '../../lib/locale';
 import { localPath } from '../../lib/locale';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { CTA, Eyebrow, FinalCTA, Photo, ProjectGrid } from '../../components/shared';
@@ -12,7 +13,9 @@ export default async function Home({ params }: LocaleProps) {
   const { locale, t } = getTranslation((await params).locale);
   return <>
     <section className="hero">
-      <Photo src={company.heroImage} alt="" className="hero-photo" sizes="(max-width: 820px) 100vw, 56vw" priority />
+      <div className="hero-photo">
+        <Image src={company.heroImage} alt="" width={746} height={684} sizes="(max-width: 820px) 48vw, 56vw" preload />
+      </div>
       <div className="wrap hero-content">
         <div className="hero-copy">
           <Eyebrow>{t('Services aux entreprises · Maroc')}</Eyebrow>
