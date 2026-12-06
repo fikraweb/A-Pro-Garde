@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { CTA, Eyebrow, FinalCTA, Photo, ProjectGrid } from '../../components/shared';
-import { commitments, services, steps } from '../../lib/company';
+import { commitments, company, services, steps } from '../../lib/company';
 import { pageMeta } from '../../lib/seo';
 
 export async function generateMetadata({ params }: LocaleProps) { return pageMeta('Gardiennage, nettoyage et jardinage au Maroc', 'A PRO GARDE accompagne les entreprises et administrations dans le gardiennage, le nettoyage professionnel et l’entretien de leurs espaces verts.', '/', (await params).locale); }
@@ -18,7 +18,16 @@ export default async function Home({ params }: LocaleProps) {
   const intro = locale === 'ar' ? settings.introAr : settings.introFr;
   return <div className="home">
     <section className="hero">
+      <div className="hero-scene" aria-hidden="true">
+        <Image src="/images/hero-campus.webp" alt="" fill sizes="100vw" unoptimized preload />
+      </div>
       <div className="wrap hero-content">
+        <div className="hero-emblem">
+          <span className="hero-orbit" aria-hidden="true" />
+          <div className="hero-mark">
+            <Image src={company.logo} alt={company.name} width={448} height={400} unoptimized />
+          </div>
+        </div>
         <div className="hero-copy">
           <Eyebrow>{t('Services aux entreprises · Maroc')}</Eyebrow>
           <h1>
@@ -26,19 +35,10 @@ export default async function Home({ params }: LocaleProps) {
             <em>{accent || t('Vous avancez sereinement.')}</em>
           </h1>
           <p>{intro || t('Des solutions professionnelles de gardiennage, nettoyage et entretien des espaces verts pour les entreprises, les administrations et les professionnels.')}</p>
-          <div className="hero-actions hero-actions-desktop">
-            <Link href="#expertises" className="button">{t('Découvrir nos services')} <ArrowUpRight size={18} aria-hidden /></Link>
-            <CTA locale={locale} href="/contact" muted>{t('Contactez-nous')}</CTA>
-          </div>
         </div>
-        <div className="hero-art">
-          <Image src="/images/hero-campus.webp"
-            alt={t('Entrée d’un bâtiment professionnel avec un agent de sécurité et un espace paysager')}
-            width={1152} height={864} unoptimized preload />
-        </div>
-        <div className="hero-actions hero-actions-mobile">
-          <CTA locale={locale} href="/demande-de-devis">{t('Demander un devis')}</CTA>
-          <Link href="#expertises" className="button button-outline">{t('Nos expertises')}</Link>
+        <div className="hero-actions">
+          <Link href="#expertises" className="button">{t('Découvrir nos services')} <ArrowUpRight size={18} aria-hidden /></Link>
+          <CTA locale={locale} href="/contact" muted>{t('Contactez-nous')}</CTA>
         </div>
       </div>
     </section>
