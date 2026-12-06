@@ -43,6 +43,16 @@ Déployez un processus Node ou une instance avec un volume persistant monté. D�
 
 Les notifications email sont facultatives. Configurez ensemble `RESEND_API_KEY`, `QUOTE_EMAIL` et `QUOTE_FROM_EMAIL` avec un expéditeur vérifié chez Resend. Autorisez l’accès HTTPS à `api.resend.com` si le réseau est restreint. Sur un environnement Cloud à proxy, activez la prise en charge du proxy par Node avec `NODE_USE_ENV_PROXY=1` si nécessaire. Le stockage des demandes reste opérationnel sans Resend. Une notification contient uniquement la référence et les échecs de notification sont journalisés.
 
+### Notifications WhatsApp
+
+Les nouvelles demandes de devis et les messages de contact peuvent déclencher une notification WhatsApp après leur enregistrement. Le message contient uniquement une référence. Les détails restent consultables dans l’administration.
+
+1. Dans Meta Business, configurez un numéro expéditeur WhatsApp Business distinct du numéro destinataire. Relevez son **Phone Number ID** et générez un jeton serveur avec la permission `whatsapp_business_messaging`.
+2. Faites approuver un modèle WhatsApp français avec un seul paramètre positionnel dans le corps. Exemple de corps à soumettre pour validation : « Nouvelle demande A PRO GARDE. Référence : {{1}}. Consultez les détails dans l’espace d’administration. » Utilisez le code de langue exact du modèle approuvé.
+3. Dans **Cloudflare → Workers & Pages → a-pro-garde → Settings → Variables and Secrets**, ajoutez `WHATSAPP_ACCESS_TOKEN` comme secret. Renseignez `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_NOTIFY_TO` (numéro international, ex. `2126XXXXXXXX`), `WHATSAPP_TEMPLATE_NAME` et, si nécessaire, `WHATSAPP_TEMPLATE_LANGUAGE` (défaut `fr`) et `WHATSAPP_GRAPH_VERSION` (défaut `v25.0`).
+4. Déployez les réglages et envoyez une demande de test depuis le site. Vérifiez la réception sur WhatsApp. En cas d’échec, recherchez la référence dans les logs du Worker. La demande sauvegardée reste disponible dans le tableau de bord. Les envois WhatsApp échoués ne sont pas retentés automatiquement.
+
+
 Avant publication, renseignez les variables `COMPANY_*` dans `.env.example`, validez les textes juridiques et remplacez les exemples de réalisations par des références approuvées. Les contenus de marque et de services sont centralisés dans `lib/company.ts`. Les photos illustratives sont enregistrées en WebP dans `public/images/`.
 
 ## Vérification
