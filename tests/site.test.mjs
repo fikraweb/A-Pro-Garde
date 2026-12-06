@@ -182,6 +182,12 @@ test('Devis et contact en navigateur, administration et persistance après redé
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
   const receipt = await page.getByRole('status').getByText(/APG-[A-F0-9]{16}/).innerText();
+  const whatsappLink = new URL(await page.getByRole('link', { name: 'Envoyer par WhatsApp' }).getAttribute('href'));
+  assert.equal(whatsappLink.origin + whatsappLink.pathname, 'https://wa.me/212667775010');
+  const message = whatsappLink.searchParams.get('text');
+  for (const value of [receipt, 'Gardiennage', 'Nettoyage', 'Société Test', 'Casablanca', 'Entretien régulier', 'client@example.test']) {
+    assert.ok(message.includes(value), value);
+  }
   await page.goto(origin + '/contact');
   await page.getByLabel(/Nom complet/).fill('Autre Test');
   await page.getByLabel(/^Email/).fill('contact@example.test');

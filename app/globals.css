@@ -292,8 +292,11 @@ body:has(.hero) .nav { margin-bottom: -76px; }
 .summary dd { margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .small { font-size: .77rem; margin: 13px 0; color: var(--ink-soft); }
 .confirmation { background: var(--white); padding: clamp(25px, 5vw, 70px); }
-.confirmation svg:first-child { color: #496c4e; }
-.confirmation .button { margin-top: 18px; }
+.confirmation > [role="status"] > svg { color: #496c4e; }
+.confirmation > .small { margin-top: 12px; }
+.confirmation-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.confirmation .button-whatsapp { background: #13653c; color: #fff; }
+.confirmation .button-whatsapp:hover { background: #0d4d2c; }
 .contact-layout { display: grid; grid-template-columns: .83fr 1.17fr; gap: 28px; align-items: start; }
 .contact-layout aside { padding: clamp(22px, 4vw, 55px); background: #e3e7dd; }
 .contact-layout h2 { font-size: clamp(33px, 4vw, 60px); }

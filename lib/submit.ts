@@ -4,7 +4,7 @@ import { cleanFields, contactFields, projectFields, serviceSlugs, validateFields
 import { readJson, sameOrigin } from './http';
 import { saveRequest, type RequestRow } from './store';
 
-async function notifyEmail(reference: string) {
+async function notify(reference: string) {
   const { RESEND_API_KEY: key, QUOTE_EMAIL: to, QUOTE_FROM_EMAIL: from } = process.env;
   if (!key || !to || !from) return;
   try {
@@ -17,46 +17,6 @@ async function notifyEmail(reference: string) {
     if (!response.ok) console.error('Notification Resend refusée', reference, response.status);
   } catch {
     console.error('Notification Resend indisponible', reference);
-  }
-}
-
-async function notifyWhatsApp(reference: string) {
-  const {
-    WHATSAPP_ACCESS_TOKEN: token,
-    WHATSAPP_PHONE_NUMBER_ID: sender,
-    WHATSAPP_NOTIFY_TO: recipient,
-    WHATSAPP_TEMPLATE_NAME: template,
-    WHATSAPP_TEMPLATE_LANGUAGE: language = 'fr',
-    WHATSAPP_GRAPH_VERSION: version = 'v25.0',
-  } = process.env;
-  if (!token && !sender && !recipient && !template) return;
-
-  const to = recipient?.replace(/^\+/, '');
-  if (!token || !sender || !/^\d+$/.test(sender) || !to || !/^[1-9]\d{7,14}$/.test(to)
-    || !template || !/^v\d+\.\d+$/.test(version)) {
-    console.error('Configuration WhatsApp incomplète ou invalide', reference);
-    return;
-  }
-
-  try {
-    const response = await fetch(`https://graph.facebook.com/${version}/${sender}/messages`, {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        messaging_product: 'whatsapp',
-        to,
-        type: 'template',
-        template: {
-          name: template,
-          language: { code: language },
-          components: [{ type: 'body', parameters: [{ type: 'text', text: reference }] }],
-        },
-      }),
-      signal: AbortSignal.timeout(4500),
-    });
-    if (!response.ok) console.error('Notification WhatsApp refusée', reference, response.status);
-  } catch {
-    console.error('Notification WhatsApp indisponible', reference);
   }
 }
 
@@ -78,9 +38,7 @@ export async function submit(request: NextRequest, kind: RequestRow['kind']) {
   try {
     const result = await saveRequest(kind, body.key, fields, kind === 'devis' ? selected : []);
     if (!result) return NextResponse.json({ error: 'Cette référence correspond à une demande différente.' }, { status: 409 });
-    if (result.created) {
-      await Promise.all([notifyEmail(result.reference), notifyWhatsApp(result.reference)]);
-    }
+    if (result.created) await notify(result.reference);
     return NextResponse.json({ reference: result.reference }, { status: result.created ? 201 : 200 });
   } catch (error) {
     console.error('Stockage des demandes indisponible', error);

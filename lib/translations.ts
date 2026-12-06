@@ -296,4 +296,6 @@ export const arabic: Record<string, string> = {
   'Introduction (AR)': 'المقدمة (بالعربية)',
   'Enregistrer les paramètres': 'حفظ الإعدادات',
   'Les coordonnées et les CV sont utilisés pour traiter les candidatures. Leur accès est réservé aux personnes chargées du recrutement.': 'تُستخدم بيانات التواصل والسير الذاتية لمعالجة طلبات العمل. ويقتصر الاطلاع عليها على المسؤولين عن التوظيف.',
+  'Envoyer par WhatsApp': 'إرسال عبر واتساب',
+  'Ouvrez le message prérempli, puis appuyez sur Envoyer dans WhatsApp.': 'افتح الرسالة الجاهزة ثم اضغط على إرسال في واتساب.',
 };

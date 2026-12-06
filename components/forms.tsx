@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, MessageCircle } from 'lucide-react';
 import { Photo, CTA } from './shared';
 import { localPath, translate, type Locale } from '../lib/locale';
 import { services } from '../lib/company';
@@ -57,11 +57,22 @@ function useSubmission(endpoint: string) {
   }
   return { send, error, busy, reference };
 }
-function Confirmation({ reference, contact, locale }: { reference: string; contact?: boolean; locale: Locale }) {
+function Confirmation({ reference, contact, locale, whatsappHref }: { reference: string; contact?: boolean; locale: Locale; whatsappHref?: string }) {
   const t = (text: string) => translate(locale, text);
-  return <div className="confirmation" role="status"><Check size={32} /><h2>{t(contact ? 'Message reçu.' : 'Votre demande a été reçue.')}</h2><p>{t('Votre référence')} <strong><bdi>{reference}</bdi></strong></p><CTA locale={locale} href="/" muted>{t('Retour à l’accueil')}</CTA></div>;
+  return <div className="confirmation">
+    <div role="status"><Check size={32} /><h2>{t(contact ? 'Message reçu.' : 'Votre demande a été reçue.')}</h2>
+      <p>{t('Votre référence')} <strong><bdi>{reference}</bdi></strong></p>
+    </div>
+    {whatsappHref && <p className="small">{t('Ouvrez le message prérempli, puis appuyez sur Envoyer dans WhatsApp.')}</p>}
+    <div className="confirmation-actions">
+      {whatsappHref && <a className="button button-whatsapp" href={whatsappHref} target="_blank" rel="noreferrer">
+        <MessageCircle size={19} aria-hidden="true" />{t('Envoyer par WhatsApp')}
+      </a>}
+      <CTA locale={locale} href="/" muted>{t('Retour à l’accueil')}</CTA>
+    </div>
+  </div>;
 }
-export function QuoteForm({ initial, locale }: { initial?: Service; locale: Locale }) {
+export function QuoteForm({ initial, locale, whatsapp }: { initial?: Service; locale: Locale; whatsapp?: string }) {
   const t = (text: string) => translate(locale, text);
   const [step, setStep] = useState(0);
   const [multiple, setMultiple] = useState(false);
@@ -100,7 +111,23 @@ export function QuoteForm({ initial, locale }: { initial?: Service; locale: Loca
     }
   }
 
-  if (form.reference) return <Confirmation locale={locale} reference={form.reference} />;
+  const summary = step === 3 ? [
+    [t('Expertises'), active.map(s => t(s.short)).join(locale === 'ar' ? '، ' : ', ')],
+    ...[...inputKeys, ...contactFields]
+      .filter(key => fields[key]?.trim() && (key !== 'organization' || fields.clientType !== 'Particulier'))
+      .map(key => [t(labels[key] || active.find(s => s.slug === key)?.question || key), options[key] ? t(fields[key]) : fields[key].trim()]),
+  ] : [];
+
+  if (form.reference) {
+    const message = [
+      'A PRO GARDE — ' + t('Demande de devis'),
+      t('Votre référence') + ' : ' + form.reference,
+      '',
+      ...summary.map(([label, value]) => label + ' : ' + value),
+    ].join('\n');
+    return <Confirmation locale={locale} reference={form.reference}
+      whatsappHref={whatsapp ? 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(message) : undefined} />;
+  }
   return <div className="wizard">
     <ol className="wizard-progress">{stages.map((name, index) => <li key={name} aria-current={index === step ? 'step' : undefined} className={index <= step ? 'current' : ''}><span>{index < step ? <Check size={14} /> : index + 1}</span>{t(name)}</li>)}</ol>
     <form onSubmit={next} noValidate>
@@ -111,7 +138,7 @@ export function QuoteForm({ initial, locale }: { initial?: Service; locale: Loca
           {errors.services && <p className="error" role="alert">{t(errors.services)}</p>}</>}
         {step === 1 && <div className="fields">{projectFields.filter(key => key !== 'organization' || fields.clientType !== 'Particulier').map(key => <Field locale={locale} key={key} name={key} {...{ fields, setField, errors }} />)}{active.map(s => <Field locale={locale} key={s.slug} name={s.slug} label={s.question} {...{ fields, setField, errors }} />)}</div>}
         {step === 2 && <div className="fields">{contactFields.map(key => <Field locale={locale} key={key} name={key} {...{ fields, setField, errors }} />)}</div>}
-        {step === 3 && <><dl className="summary"><div><dt>{t('Expertises')}</dt><dd>{active.map(s => t(s.short)).join(locale === 'ar' ? '، ' : ', ')}</dd></div>{[...inputKeys, ...contactFields].filter(key => fields[key]?.trim() && (key !== 'organization' || fields.clientType !== 'Particulier')).map(key => <div key={key}><dt>{t(labels[key] || active.find(s => s.slug === key)?.question || key)}</dt><dd dir="auto">{options[key] ? t(fields[key]) : fields[key]}</dd></div>)}</dl><p className="small">{t('Les informations servent à traiter votre demande.')} <a href={localPath(locale, '/confidentialite')}>{t('Politique de confidentialité')}</a></p></>}
+        {step === 3 && <><dl className="summary">{summary.map(([label, value], index) => <div key={index}><dt>{label}</dt><dd dir="auto">{value}</dd></div>)}</dl><p className="small">{t('Les informations servent à traiter votre demande.')} <a href={localPath(locale, '/confidentialite')}>{t('Politique de confidentialité')}</a></p></>}
       </div>
       {form.error && <p className="error" role="alert">{t(form.error)}</p>}
       <div className="form-actions">{step > 0 && <button type="button" className="button button-outline" disabled={form.busy} onClick={() => move(step - 1)}><ArrowLeft className="directional" size={18} /> {t('Retour')}</button>}<button className="button" disabled={form.busy}>{t(form.busy ? 'Envoi en cours…' : step === 3 ? 'Envoyer ma demande' : 'Continuer')}<ArrowRight className="directional" size={18} /></button></div>
