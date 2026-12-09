@@ -1,4 +1,4 @@
-export const maxCvSize = 1024 * 1024;
+export const maxCvSize = 10 * 1024 * 1024;
 export const pdfMediaType = 'application/pdf';
 
 export const applicationStatuses = [

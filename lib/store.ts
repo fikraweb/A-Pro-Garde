@@ -32,12 +32,16 @@ function localDb() {
 }
 
 type Value = string | number | Uint8Array;
+type Statement = { sql: string; values: Value[] };
 export function database() {
   if (process.env.APG_STORAGE === 'd1') {
     const { env } = getCloudflareContext();
     const binding = (env as { APG_DB?: D1Database }).APG_DB;
     if (!binding) throw new Error('Missing APG_DB D1 binding.');
     return {
+      batch: async (statements: Statement[]) => {
+        await binding.batch(statements.map(({ sql, values }) => binding.prepare(sql).bind(...values)));
+      },
       run: async (sql: string, ...values: Value[]) => (await binding.prepare(sql).bind(...values.map(value => value instanceof Uint8Array ? Array.from(value) : value)).run()).meta.changes,
       get: <T>(sql: string, ...values: Value[]) => binding.prepare(sql).bind(...values.map(value => value instanceof Uint8Array ? Array.from(value) : value)).first<T>(),
       all: async <T>(sql: string, ...values: Value[]) => (await binding.prepare(sql).bind(...values.map(value => value instanceof Uint8Array ? Array.from(value) : value)).all<T>()).results,
@@ -45,6 +49,16 @@ export function database() {
   }
   const sqlite = localDb();
   return {
+    batch: async (statements: Statement[]) => {
+      sqlite.exec('BEGIN IMMEDIATE');
+      try {
+        for (const { sql, values } of statements) sqlite.prepare(sql).run(...values);
+        sqlite.exec('COMMIT');
+      } catch (error) {
+        sqlite.exec('ROLLBACK');
+        throw error;
+      }
+    },
     run: async (sql: string, ...values: Value[]) => sqlite.prepare(sql).run(...values).changes,
     get: async <T>(sql: string, ...values: Value[]) => (sqlite.prepare(sql).get(...values) as T | undefined) ?? null,
     all: async <T>(sql: string, ...values: Value[]) => sqlite.prepare(sql).all(...values) as T[],

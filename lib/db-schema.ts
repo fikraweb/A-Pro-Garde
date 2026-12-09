@@ -33,4 +33,10 @@ CREATE TABLE IF NOT EXISTS client_reviews (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 ) STRICT;
 CREATE INDEX IF NOT EXISTS client_reviews_status_created ON client_reviews(status, created_at DESC);
+CREATE TABLE IF NOT EXISTS application_cv_parts (
+  reference TEXT NOT NULL REFERENCES applications(reference) ON DELETE CASCADE,
+  part INTEGER NOT NULL,
+  content TEXT NOT NULL,
+  PRIMARY KEY (reference, part)
+) STRICT;
 `;

@@ -43,7 +43,7 @@ export default async function Recruitment({ params, searchParams }: LocaleProps 
         <h3>{t('Votre candidature a bien été reçue.')}</h3>
         <p>{t('Référence')} <bdi>{merci}</bdi></p>
       </div> : <form className="contact-form recruit-form" method="post" encType="multipart/form-data" action={'/api/recrutement?lang=' + locale}>
-        {erreur && <p className="error" role="alert">{t(erreur === 'fichier' ? 'Ajoutez un CV en PDF de 1 Mo maximum.'
+        {erreur && <p className="error" role="alert">{t(erreur === 'fichier' ? 'Ajoutez un CV en PDF de 10 Mo maximum.'
           : erreur === 'limite' ? 'Trop de tentatives. Réessayez dans quelques minutes.'
           : erreur === 'service' ? 'L’envoi est momentanément indisponible. Réessayez.' : 'Vérifiez les champs et confirmez votre accord.')}</p>}
         <div className="fields">
@@ -55,7 +55,7 @@ export default async function Recruitment({ params, searchParams }: LocaleProps 
             {applicationRoles.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
           </select></label>
           <label className="field field-wide">{t('Message')} <textarea name="message" rows={4} maxLength={2500} /></label>
-          <label className="field field-wide recruit-upload">{t('CV (PDF, 1 Mo maximum)')} <input required name="cv" type="file" accept=".pdf,application/pdf" /></label>
+          <label className="field field-wide recruit-upload">{t('CV (PDF, 10 Mo maximum)')} <input required name="cv" type="file" accept=".pdf,application/pdf" /></label>
         </div>
         <label className="consent"><input type="checkbox" name="consent" required /> {t('J’accepte que mon CV soit utilisé pour traiter ma candidature.')}</label>
         <Link className="text-link" href={localPath(locale, '/confidentialite')}>{t('Confidentialité')}</Link>

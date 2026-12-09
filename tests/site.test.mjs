@@ -330,7 +330,9 @@ test('Version arabe, navigation bilingue et devis RTL', async () => {
 test('Candidature PDF privée et paramètres appliqués au site', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    const pdf = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n');
+    const compactPdf = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n');
+    const limit = 10 * 1024 * 1024;
+    const pdf = Buffer.concat([compactPdf, Buffer.alloc(limit - compactPdf.length, 32)]);
     const sendFile = async (bytes, originHeader = origin) => {
       const form = new FormData();
       for (const [name, value] of Object.entries({
@@ -341,7 +343,7 @@ test('Candidature PDF privée et paramètres appliqués au site', async () => {
       return fetch(origin + '/api/recrutement', { method: 'POST', body: form, headers: { Origin: originHeader }, redirect: 'manual' });
     };
     assert.equal((await sendFile(Buffer.from('Not a PDF'))).headers.get('location'), '/recrutement?erreur=fichier#candidature');
-    assert.equal((await sendFile(Buffer.alloc(1024 * 1024 + 1))).headers.get('location'), '/recrutement?erreur=fichier#candidature');
+    assert.equal((await sendFile(Buffer.concat([pdf, Buffer.of(32)]))).headers.get('location'), '/recrutement?erreur=fichier#candidature');
     assert.equal((await sendFile(pdf, 'https://other.example')).status, 403);
     await page.goto(origin + '/recrutement');
     const floatingWhatsApp = page.getByRole('link', { name: 'Écrire sur WhatsApp' });
