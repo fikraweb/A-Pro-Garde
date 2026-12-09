@@ -693,7 +693,9 @@ body:has(.admin-login, .admin-dashboard) .whatsapp-float { display: none; }
 .review-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .review-form { display: grid; gap: 16px; margin-top: 22px; max-width: 740px; }
 .review-form h3 { font-size: var(--type-card); }
-.review-example { font-size: .78rem; font-weight: 730; }
+.review-byline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; font-size: .8rem; }
+.review-author { padding: 6px 10px; border: 1px solid #719e7c; border-radius: 6px; background: #e2efe4; color: #153a23; }
+.review-example { color: var(--ink-soft); }
 .review-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .review-card { min-width: 0; padding: 16px; border: 1px solid var(--line); overflow-wrap: anywhere; }
 .review-grid figcaption { overflow-wrap: anywhere; }

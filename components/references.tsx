@@ -22,14 +22,18 @@ export async function ClientReviews({ locale, preview = false, status }: { local
     </div>
     <div className="review-grid">
       {!reviews.length && <figure>
-        <p className="review-example">{t('Exemple fictif de témoignage')}</p>
+        <figcaption className="review-byline">
+          <span className="review-author">{t('Direction de l’institut informatique IPIAB')}</span>
+          <span className="review-example">{t('Exemple d’avis')}</span>
+        </figcaption>
         <blockquote>{t('Merci à l’équipe A PRO GARDE pour son travail professionnel et soigné. Nous avons apprécié votre sérieux et votre suivi.')}</blockquote>
-        <figcaption>{t('Direction de l’institut informatique IPIAB (exemple)')}</figcaption>
       </figure>}
       {reviews.map(review => <figure key={review.id}>
-        <p>{t('Note')} <bdi>{review.rating}/5</bdi></p>
+        <figcaption className="review-byline">
+          <bdi className="review-author">{review.name}</bdi>
+          <span>{t('Note')} <bdi>{review.rating}/5</bdi></span>
+        </figcaption>
         <blockquote className="review-text" dir="auto">{review.comment}</blockquote>
-        <figcaption><bdi>{review.name}</bdi></figcaption>
       </figure>)}
     </div>
     {!preview && <form id="laisser-un-avis" className="review-form contact-form" method="post" action={'/api/avis?lang=' + locale}>
