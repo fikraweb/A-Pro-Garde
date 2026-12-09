@@ -310,4 +310,10 @@ export const arabic: Record<string, string> = {
   'Avis clients': 'آراء العملاء',
   'Les avis clients seront publiés ici.': 'ستُنشر آراء العملاء هنا.',
   'Note': 'التقييم',
+  'Galerie des références': 'معرض مراجع العملاء',
+  'Référence précédente': 'المرجع السابق',
+  'Référence suivante': 'المرجع التالي',
+  'Mettre en pause': 'إيقاف العرض مؤقتاً',
+  'Démarrer le défilement': 'تشغيل العرض التلقائي',
+  'Illustration du type de site': 'صورة توضيحية لنوع الموقع',
 };

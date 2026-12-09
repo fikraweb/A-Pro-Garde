@@ -1,6 +1,7 @@
 type Reference = {
   id: string;
   name: string;
+  illustration: { src: string; alt: { fr: string; ar: string } };
   photos?: { src: string; alt: { fr: string; ar: string } }[];
 };
 
@@ -11,9 +12,18 @@ type ClientReview = {
 };
 
 export const references: Reference[] = [
-  { id: 'tayssir', name: 'Résidence Tayssir' },
-  { id: 'val-d-or', name: 'Résidence Val d’or Harhoura' },
-  { id: 'ibn-al-khatib', name: 'Les classes préparatoires Ibn Al Khatib Rabat' },
+  {
+    id: 'tayssir', name: 'Résidence Tayssir',
+    illustration: { src: '/images/reference-tayssir.webp', alt: { fr: 'Illustration d’une résidence urbaine', ar: 'رسم توضيحي لإقامة سكنية حضرية' } },
+  },
+  {
+    id: 'val-d-or', name: 'Résidence Val d’or Harhoura',
+    illustration: { src: '/images/reference-val-d-or.webp', alt: { fr: 'Illustration d’une résidence côtière', ar: 'رسم توضيحي لإقامة سكنية ساحلية' } },
+  },
+  {
+    id: 'ibn-al-khatib', name: 'Les classes préparatoires Ibn Al Khatib Rabat',
+    illustration: { src: '/images/reference-ibn-al-khatib.webp', alt: { fr: 'Illustration d’un campus scolaire', ar: 'رسم توضيحي لحرم تعليمي' } },
+  },
 ];
 
 // Publish reviews supplied and approved by the client.
