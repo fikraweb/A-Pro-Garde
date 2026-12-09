@@ -511,7 +511,7 @@ body:has(.hero) .language-switch { border-radius: 99px; }
   .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-dashboard { grid-template-columns: 1fr; margin-top: 18px; }
   .admin-sidebar { position: static; gap: 8px; padding: 12px; }
-  .admin-sidebar nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-sidebar nav a { flex-wrap: wrap; align-content: start; gap: 5px; padding: 8px; }
 }
 @media (max-width: 560px) {
@@ -688,3 +688,12 @@ body:has(.admin-login, .admin-dashboard) .whatsapp-float { display: none; }
 @media (max-width: 720px) {
   .reference-visuals { aspect-ratio: 1.75; }
 }
+
+.client-reviews, .review-form, .review-card { scroll-margin-top: 88px; }
+.review-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.review-form { display: grid; gap: 16px; margin-top: 22px; max-width: 740px; }
+.review-form h3 { font-size: var(--type-card); }
+.review-example { font-size: .78rem; font-weight: 730; }
+.review-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-card { min-width: 0; padding: 16px; border: 1px solid var(--line); overflow-wrap: anywhere; }
+.review-grid figcaption { overflow-wrap: anywhere; }

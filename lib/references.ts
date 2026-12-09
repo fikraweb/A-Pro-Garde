@@ -5,12 +5,6 @@ type Reference = {
   photos?: { src: string; alt: { fr: string; ar: string } }[];
 };
 
-type ClientReview = {
-  author: string;
-  quote: { fr: string; ar: string };
-  rating?: 1 | 2 | 3 | 4 | 5;
-};
-
 export const references: Reference[] = [
   {
     id: 'tayssir', name: 'Résidence Tayssir',
@@ -32,6 +26,3 @@ export const references: Reference[] = [
     illustration: { src: '/images/reference-ibn-al-khatib.webp', alt: { fr: 'Illustration d’un campus scolaire', ar: 'رسم توضيحي لحرم تعليمي' } },
   },
 ];
-
-// Publish reviews supplied and approved by the client.
-export const clientReviews: ClientReview[] = [];

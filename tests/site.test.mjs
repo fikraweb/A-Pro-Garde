@@ -400,3 +400,46 @@ test('Candidature PDF privée et paramètres appliqués au site', async () => {
     await page.close();
   }
 });
+
+test('Avis client nommé, modération protégée et publication', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    assert.equal((await fetch(origin + '/admin/avis', { method: 'POST' })).status, 403);
+    const invalid = await fetch(origin + '/api/avis', {
+      method: 'POST', headers: { Origin: origin }, redirect: 'manual',
+      body: new URLSearchParams({ name: ' ', comment: 'Commentaire', rating: '5', consent: 'on' }),
+    });
+    assert.equal(invalid.headers.get('location'), '/realisations?avis=invalide#avis-clients');
+
+    await page.goto(origin + '/realisations#laisser-un-avis');
+    const comment = 'Service professionnel et suivi attentif.';
+    await page.getByLabel(/Nom complet/).fill('Client Exemple');
+    await page.getByLabel(/^Note/).selectOption('5');
+    await page.getByLabel(/Votre commentaire/).fill(comment);
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Envoyer mon avis' }).click();
+    await page.getByRole('status').getByText(/Merci pour votre avis/).waitFor();
+    assert.equal(await page.getByText(comment, { exact: true }).count(), 0);
+
+    await page.goto(origin + '/admin');
+    await page.getByLabel('Mot de passe').fill(password);
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await page.getByRole('link', { name: 'Avis clients' }).click();
+    const review = page.locator('.review-card').filter({ hasText: comment });
+    await review.getByLabel('Statut').selectOption('published');
+    await review.getByRole('button', { name: 'Enregistrer' }).click();
+    await page.getByRole('status').getByText('Statut enregistré.').waitFor();
+    await page.goto(origin + '/ar/realisations#avis-clients');
+    assert.ok(await page.getByText(comment, { exact: true }).isVisible());
+    assert.ok(await page.getByText('Client Exemple', { exact: true }).isVisible());
+
+    await page.goto(origin + '/admin?onglet=avis');
+    await review.getByLabel('Statut').selectOption('hidden');
+    await review.getByRole('button', { name: 'Enregistrer' }).click();
+    await page.getByRole('status').getByText('Statut enregistré.').waitFor();
+    await page.goto(origin + '/');
+    assert.equal(await page.getByText(comment, { exact: true }).count(), 0);
+  } finally {
+    await page.close();
+  }
+});

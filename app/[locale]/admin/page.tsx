@@ -1,5 +1,6 @@
-import { ClipboardList, FileText, LogOut, Settings2 } from 'lucide-react';
+import { ClipboardList, FileText, LogOut, MessageSquare, Settings2 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Reviews } from './reviews';
 import { Applications, SiteSettings } from './sections';
 import { getTranslation, type LocaleProps } from '../../../lib/locale';
 import { localPath } from '../../../lib/locale';
@@ -25,10 +26,11 @@ export default async function Admin({ searchParams, params }: { searchParams: Pr
     </form> : <p>{t("L’accès administrateur doit être configuré dans l’environnement du serveur.")}</p>}
   </section></>;
 
-  const tab = query.onglet === 'cv' || query.onglet === 'parametres' ? query.onglet : 'demandes';
+  const tab = query.onglet === 'cv' || query.onglet === 'parametres' || query.onglet === 'avis' ? query.onglet : 'demandes';
   const tabs = [
     ['demandes', 'Suivi des demandes', ClipboardList],
     ['cv', 'Candidatures et CV', FileText],
+    ['avis', 'Avis clients', MessageSquare],
     ['parametres', 'Paramètres du site', Settings2],
   ] as const;
   const title = tabs.find(([key]) => key === tab)?.[1] || 'Suivi des demandes';
@@ -46,6 +48,7 @@ export default async function Admin({ searchParams, params }: { searchParams: Pr
     <div className="admin-main"><h1>{t(title)}</h1>{content}</div>
   </section>;
   if (tab === 'cv') return dashboard(<Applications locale={locale} search={typeof query.q === 'string' ? query.q : ''} status={query.status} updated={query.misajour} />);
+  if (tab === 'avis') return dashboard(<Reviews locale={locale} saved={query.enregistre === '1'} />);
   if (tab === 'parametres') return dashboard(<SiteSettings locale={locale} saved={query.enregistre === '1'} invalid={query.invalide === '1'} />);
 
   const rows = await requests();
