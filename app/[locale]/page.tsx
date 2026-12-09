@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowUpRight, FileText } from 'lucide-react';
 import { CTA, Eyebrow, FinalCTA, Photo, ProjectGrid } from '../../components/shared';
 import { commitments, company, services, steps } from '../../lib/company';
+import { HeroEmblem } from '../../components/hero-emblem';
 import { pageMeta } from '../../lib/seo';
 
 export async function generateMetadata({ params }: LocaleProps) { return pageMeta('Gardiennage, nettoyage et jardinage au Maroc', 'A PRO GARDE accompagne les entreprises et administrations dans le gardiennage, le nettoyage professionnel et l’entretien de leurs espaces verts.', '/', (await params).locale); }
@@ -22,12 +23,7 @@ export default async function Home({ params }: LocaleProps) {
         <Image src="/images/hero-campus.webp" alt="" fill sizes="100vw" unoptimized preload />
       </div>
       <div className="wrap hero-content">
-        <div className="hero-emblem">
-          <span className="hero-orbit" aria-hidden="true" />
-          <div className="hero-mark">
-            <Image src={company.logo} alt={company.name} width={448} height={400} unoptimized />
-          </div>
-        </div>
+        <HeroEmblem logo={company.logo} name={company.name} />
         <div className="hero-copy">
           <Eyebrow>{t('Services aux entreprises · Maroc')}</Eyebrow>
           <h1>
