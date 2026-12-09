@@ -316,4 +316,5 @@ export const arabic: Record<string, string> = {
   'Mettre en pause': 'إيقاف العرض مؤقتاً',
   'Démarrer le défilement': 'تشغيل العرض التلقائي',
   'Illustration du type de site': 'صورة توضيحية لنوع الموقع',
+  'Photos du site': 'صور الموقع',
 };

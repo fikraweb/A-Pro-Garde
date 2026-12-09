@@ -2,7 +2,7 @@ type Reference = {
   id: string;
   name: string;
   illustration: { src: string; alt: { fr: string; ar: string } };
-  photos?: { src: string; alt: { fr: string; ar: string } }[];
+  photos?: { src: string; portrait?: boolean; alt: { fr: string; ar: string } }[];
 };
 
 type ClientReview = {
@@ -23,6 +23,12 @@ export const references: Reference[] = [
   },
   {
     id: 'ibn-al-khatib', name: 'Les classes préparatoires Ibn Al Khatib Rabat',
+    photos: [
+      { src: '/images/reference-ibn-al-khatib-photo-1.webp', alt: { fr: 'Façade des classes préparatoires Ibn Al Khatib à Rabat', ar: 'واجهة الأقسام التحضيرية ابن الخطيب في الرباط' } },
+      { src: '/images/reference-ibn-al-khatib-photo-2.webp', portrait: true, alt: { fr: 'Façade Ibn Al Khatib vue depuis la rue', ar: 'واجهة ابن الخطيب من الشارع' } },
+      { src: '/images/reference-ibn-al-khatib-photo-3.webp', portrait: true, alt: { fr: 'Enseigne lumineuse CPGE sur la façade', ar: 'اللافتة المضيئة للأقسام التحضيرية على الواجهة' } },
+      { src: '/images/reference-ibn-al-khatib-photo-4.webp', portrait: true, alt: { fr: 'Entrée des classes préparatoires Ibn Al Khatib', ar: 'مدخل الأقسام التحضيرية ابن الخطيب' } },
+    ],
     illustration: { src: '/images/reference-ibn-al-khatib.webp', alt: { fr: 'Illustration d’un campus scolaire', ar: 'رسم توضيحي لحرم تعليمي' } },
   },
 ];

@@ -10,6 +10,7 @@ import { references } from '../lib/references';
 export function ClientReferences({ locale, preview = false }: { locale: Locale; preview?: boolean }) {
   const t = (value: string) => translate(locale, value);
   const root = useRef<HTMLDivElement>(null);
+  const [selectedPhotos, setSelectedPhotos] = useState<Record<string, number>>({});
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [visible, setVisible] = useState(false);
@@ -57,7 +58,9 @@ export function ClientReferences({ locale, preview = false }: { locale: Locale; 
   }
 
   const reference = references[active];
-  const visual = reference.photos?.[0] ?? reference.illustration;
+  const photoIndex = selectedPhotos[reference.id] ?? 0;
+  const photo = reference.photos?.[photoIndex];
+  const visual = photo ?? reference.illustration;
   return <div ref={root} className="reference-carousel" role="region" aria-label={t('Galerie des références')}
     onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }} onPointerLeave={() => setHovered(false)}
     onFocus={event => {
@@ -73,7 +76,7 @@ export function ClientReferences({ locale, preview = false }: { locale: Locale; 
       </button>
     </div>
     <div aria-live={playing ? 'off' : 'polite'}>
-      <figure className="reference-slide" key={reference.id}>
+      <figure className={photo?.portrait ? "reference-slide reference-slide-portrait" : "reference-slide"} key={visual.src}>
         <Image fill unoptimized src={visual.src} alt={visual.alt[locale]} sizes="(max-width: 720px) 90vw, 1200px" />
         <figcaption>
           {!reference.photos?.length && <p>{t('Illustration du type de site')}</p>}
@@ -81,6 +84,15 @@ export function ClientReferences({ locale, preview = false }: { locale: Locale; 
         </figcaption>
       </figure>
     </div>
+    {reference.photos && reference.photos.length > 1 && <div className="reference-thumbnails" role="group" aria-label={t('Photos du site')}>
+      {reference.photos.map((item, index) => <button type="button" key={item.src}
+        aria-label={item.alt[locale]} aria-pressed={index === photoIndex} onClick={() => {
+          setSelectedPhotos(current => ({ ...current, [reference.id]: index }));
+          setPlaying(false);
+        }}>
+        <Image src={item.src} alt="" fill sizes="70px" unoptimized />
+      </button>)}
+    </div>}
     <div className="reference-selectors">
       {references.map((site, index) => <button key={site.id} type="button" aria-pressed={active === index} onClick={() => select(index)}><bdi>{site.name}</bdi></button>)}
     </div>

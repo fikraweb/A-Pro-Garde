@@ -694,3 +694,21 @@ body:has(.admin-login, .admin-dashboard) .whatsapp-float { display: none; }
   .reference-selectors { grid-template-columns: 1fr; }
   .reference-selectors button { min-height: 44px; }
 }
+
+.reference-slide-portrait img { object-fit: contain; }
+.reference-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  gap: 8px;
+}
+.reference-thumbnails button {
+  position: relative;
+  width: 62px;
+  height: 48px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 5px;
+}
+.reference-thumbnails button[aria-pressed="true"] { border-color: var(--lime); }
+.reference-thumbnails img { object-fit: cover; }
