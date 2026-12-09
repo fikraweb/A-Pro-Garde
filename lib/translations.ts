@@ -319,4 +319,6 @@ export const arabic: Record<string, string> = {
   'Photos du site': 'صور الموقع',
   'Image précédente': 'الصورة السابقة',
   'Image suivante': 'الصورة التالية',
+  'Afficher le nom du site': 'إظهار اسم الموقع',
+  'Masquer le nom du site': 'إخفاء اسم الموقع',
 };

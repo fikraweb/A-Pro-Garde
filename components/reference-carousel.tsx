@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, Info } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { localPath, translate, type Locale } from '../lib/locale';
 import { references } from '../lib/references';
@@ -19,10 +19,10 @@ export function ClientReferences({ locale, preview = false }: { locale: Locale; 
   const t = (value: string) => translate(locale, value);
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [revealed, setRevealed] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const rotating = playing && visible && !hovered;
+  const [keyboardFocused, setKeyboardFocused] = useState(false);
+  const rotating = visible && !keyboardFocused;
 
   useEffect(() => {
     const carousel = root.current;
@@ -30,21 +30,15 @@ export function ClientReferences({ locale, preview = false }: { locale: Locale; 
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: .35 });
     observer.observe(carousel);
 
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const respectMotion = () => { if (motion.matches) setPlaying(false); };
-    respectMotion();
-    motion.addEventListener('change', respectMotion);
-
     function selectHash() {
       if (preview) return;
       const index = slides.findIndex(({ reference }) => '#' + reference.id === window.location.hash);
-      if (index >= 0) setActive(index);
+      if (index >= 0) { setActive(index); setRevealed(false); }
     }
     selectHash();
     window.addEventListener('hashchange', selectHash);
     return () => {
       observer.disconnect();
-      motion.removeEventListener('change', respectMotion);
       window.removeEventListener('hashchange', selectHash);
     };
   }, [preview]);
@@ -52,49 +46,43 @@ export function ClientReferences({ locale, preview = false }: { locale: Locale; 
   useEffect(() => {
     if (!rotating) return;
     const timer = window.setInterval(() => {
-      if (!document.hidden) setActive(index => (index + 1) % slides.length);
+      if (document.hidden) return;
+      setActive(index => (index + 1) % slides.length);
+      setRevealed(false);
     }, slideDuration);
     return () => window.clearInterval(timer);
-  }, [active, rotating]);
-
-  function select(index: number) {
-    setActive((index + slides.length) % slides.length);
-    setPlaying(false);
-  }
+  }, [active, revealed, rotating]);
 
   const { reference, illustrative } = slides[active];
   return <div ref={root} className="reference-carousel" role="region" aria-label={t('Galerie des références')}
-    onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }} onPointerLeave={() => setHovered(false)}
-    onFocus={event => {
-      if (event.target.matches(':focus-visible') && !event.currentTarget.contains(event.relatedTarget)) setPlaying(false);
+    onFocus={event => { if (event.target.matches(':focus-visible')) setKeyboardFocused(true); }}
+    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setKeyboardFocused(false); }}
+    onKeyDown={event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const forward = (event.key === 'ArrowRight') === (locale !== 'ar');
+      setActive(index => (index + (forward ? 1 : slides.length - 1)) % slides.length);
+      setRevealed(false);
     }}>
     {!preview && references.map(site => <span className="reference-anchor" id={site.id} key={site.id} />)}
     <div className="reference-visuals">
       {slides.map(({ visual }, index) => <div className="reference-frame" key={visual.src} data-current={index === active} aria-hidden={index !== active}>
-        <Image fill unoptimized src={visual.src} alt={visual.alt[locale]} sizes="(max-width: 720px) 90vw, 60vw" />
+        <div className="reference-bleed" aria-hidden="true" style={{ backgroundImage: `url("${visual.src}")` }} />
+        <Image fill unoptimized src={visual.src} alt={visual.alt[locale]} sizes="90vw" />
       </div>)}
-    </div>
-    <div className="reference-panel">
-      <div className="reference-caption" aria-live={playing ? 'off' : 'polite'}>
-        <p className="reference-kicker">{t('Réalisations')}</p>
-        <h3 key={reference.id}>{preview ? <Link href={localPath(locale, '/realisations#' + reference.id)}>
+      <button type="button" className="reference-reveal" aria-label={t(revealed ? 'Masquer le nom du site' : 'Afficher le nom du site')}
+        aria-expanded={revealed} onClick={() => setRevealed(value => !value)}>
+        <span className="reference-reveal-label"><Info size={15} aria-hidden="true" />{t(revealed ? 'Masquer le nom du site' : 'Afficher le nom du site')}</span>
+      </button>
+      {illustrative && <p className="reference-disclosure">{t('Illustration du type de site')}</p>}
+      {revealed && <div className="reference-caption" aria-live="polite">
+        <h3>{preview ? <Link href={localPath(locale, '/realisations#' + reference.id)}>
           <bdi>{reference.name}</bdi><ArrowUpRight size={16} aria-hidden="true" />
         </Link> : <bdi>{reference.name}</bdi>}</h3>
-        <p className="reference-disclosure">{illustrative && t('Illustration du type de site')}</p>
-      </div>
-      <div>
-        <div className="reference-progress" aria-hidden="true">
-          {slides.map(({ visual }, index) => <span key={visual.src} data-current={index === active}
-            data-rotating={index === active && rotating} />)}
-        </div>
-        <div className="reference-controls">
-          <button type="button" onClick={() => select(active - 1)} aria-label={t('Image précédente')}><ArrowLeft size={16} className="directional" /></button>
-          <bdi>{active + 1} / {slides.length}</bdi>
-          <button type="button" onClick={() => select(active + 1)} aria-label={t('Image suivante')}><ArrowRight size={16} className="directional" /></button>
-          <button type="button" onClick={() => setPlaying(value => !value)} aria-label={t(playing ? 'Mettre en pause' : 'Démarrer le défilement')}>
-            {playing ? <Pause size={16} /> : <Play size={16} />}
-          </button>
-        </div>
+      </div>}
+      <div className="reference-progress" aria-hidden="true">
+        {slides.map(({ visual }, index) => <span key={visual.src} data-current={index === active}
+          data-rotating={index === active && rotating} />)}
       </div>
     </div>
   </div>;

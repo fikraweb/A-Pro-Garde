@@ -627,78 +627,64 @@ body:has(.admin-login, .admin-dashboard) .whatsapp-float { display: none; }
 
 .reference-carousel {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
-  background: #0e1928;
   color: var(--white);
+  background: #0e1928;
   border-radius: 14px;
   overflow: clip;
 }
 .reference-anchor { position: absolute; inset-block-start: 0; scroll-margin-top: 90px; }
 .reference-visuals {
   position: relative;
-  min-height: clamp(280px, 36vw, 455px);
-  background: radial-gradient(ellipse at center, #25384b, #0b1421);
-  overflow: hidden;
+  aspect-ratio: 2.65;
+  isolation: isolate;
 }
-.reference-frame { position: absolute; inset: 12px; opacity: 0; transition: opacity .65s ease; }
-.reference-frame[data-current="true"] { opacity: 1; }
-.reference-frame img {
-  object-fit: contain;
-  transform: scale(.98);
-  transition: transform .8s ease;
+.reference-frame { position: absolute; inset: 0; opacity: 0; transition: opacity .65s ease; }
+.reference-frame[data-current="true"] { z-index: 1; opacity: 1; }
+.reference-bleed {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  filter: blur(22px) brightness(.52);
+  transform: scale(1.1);
 }
-.reference-frame[data-current="true"] img { transform: scale(1); }
-.reference-panel {
-  display: grid;
-  align-content: space-between;
-  gap: 24px;
-  padding: clamp(18px, 3.5vw, 44px);
+.reference-frame img { object-fit: contain; }
+.reference-reveal {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
 }
-.reference-caption { align-self: center; }
-.reference-kicker {
-  color: var(--lime);
+.reference-reveal-label, .reference-disclosure, .reference-caption {
+  position: absolute;
+  z-index: 3;
+  border-radius: 8px;
+  background: #0b1525ef;
+  color: white;
+}
+.reference-reveal-label {
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
   font-size: .72rem;
-  text-transform: uppercase;
-  letter-spacing: .09em;
-  margin-bottom: 12px;
 }
-.reference-caption h3 { font-size: clamp(1.05rem, 1.8vw, 1.5rem); letter-spacing: -.02em; line-height: 1.35; }
+.reference-disclosure { inset-block-start: 12px; inset-inline-start: 12px; padding: 6px 9px; font-size: .68rem; pointer-events: none; }
+.reference-caption { inset-block-end: 20px; inset-inline-start: 14px; max-width: calc(100% - 28px); padding: 9px 13px; }
+.reference-caption h3 { font-size: clamp(.95rem, 1.55vw, 1.2rem); letter-spacing: 0; line-height: 1.35; }
 .reference-caption h3 a { display: inline-flex; align-items: center; gap: 8px; }
 .reference-caption h3 a:hover { text-decoration: underline; }
 .reference-caption h3 a svg { flex: none; }
-.reference-disclosure { min-height: 1.5em; margin-top: 7px; color: #b6c3d0; font-size: .76rem; }
-.reference-progress { display: flex; gap: 5px; margin-bottom: 10px; }
-.reference-progress span {
-  position: relative;
-  flex: 1;
-  height: 2px;
-  background: #ffffff38;
-  overflow: hidden;
-}
-.reference-progress span[data-current="true"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--lime);
-}
+.reference-progress { position: absolute; z-index: 3; inset: auto 14px 9px; display: flex; gap: 5px; pointer-events: none; }
+.reference-progress span { position: relative; flex: 1; height: 2px; background: #ffffff65; overflow: hidden; }
+.reference-progress span[data-current="true"]::before { content: ''; position: absolute; inset: 0; background: var(--lime); }
 .reference-progress span[data-rotating="true"]::before { animation: reference-progress 4.6s linear both; }
 @keyframes reference-progress { from { clip-path: inset(0 100% 0 0); } }
 [dir="rtl"] .reference-progress span[data-rotating="true"]::before { animation-name: reference-progress-rtl; }
 @keyframes reference-progress-rtl { from { clip-path: inset(0 0 0 100%); } }
-.reference-controls { display: flex; align-items: center; gap: 8px; font-size: .75rem; }
-.reference-controls button {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid #ffffff48;
-  border-radius: 50%;
-}
-.reference-controls button:hover { background: #ffffff24; }
-.reference-carousel button:focus-visible, .reference-carousel a:focus-visible { outline-color: var(--lime); }
+.reference-carousel button:focus-visible, .reference-carousel a:focus-visible { outline: 2px solid var(--lime); outline-offset: -4px; }
 @media (max-width: 720px) {
-  .reference-carousel { grid-template-columns: 1fr; }
-  .reference-panel { gap: 12px; }
-  .reference-kicker { margin-bottom: 5px; }
+  .reference-visuals { aspect-ratio: 1.75; }
 }
