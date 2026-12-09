@@ -29,6 +29,7 @@ button:disabled { cursor: wait; opacity: .6; }
 :focus-visible { outline: 2px solid #467f52; outline-offset: 5px; }
 .skip { position: fixed; z-index: 30; top: 12px; left: 12px; transform: translateY(-150%); padding: 10px; background: var(--white); }
 .skip:focus { transform: none; }
+#contenu { scroll-margin-top: 76px; }
 .wrap { width: min(100% - 2 * var(--gutter), 1440px); margin-inline: auto; }
 .section { padding-block: clamp(66px, 9.2vw, 144px); }
 .photo { position: relative; overflow: hidden; min-width: 0; background: #283638; }

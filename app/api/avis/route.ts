@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return new NextResponse(null, { status: 403 });
   const locale = request.nextUrl.searchParams.get('lang') === 'ar' ? 'ar' : 'fr';
   const redirect = (status: string) => new NextResponse(null, {
-    status: 303, headers: { Location: localPath(locale, '/realisations?avis=' + status + '#avis-clients'), 'Cache-Control': 'no-store' },
+    status: 303, headers: { Location: localPath(locale, '/realisations?avis=' + status + '#laisser-un-avis'), 'Cache-Control': 'no-store' },
   });
   const form = await readForm(request, 16384);
   const name = form?.get('name');

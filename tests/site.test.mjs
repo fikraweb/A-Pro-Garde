@@ -345,7 +345,9 @@ test('Candidature PDF privée et paramètres appliqués au site', async () => {
     assert.equal((await sendFile(Buffer.from('Not a PDF'))).headers.get('location'), '/recrutement?erreur=fichier#candidature');
     assert.equal((await sendFile(Buffer.concat([pdf, Buffer.of(32)]))).headers.get('location'), '/recrutement?erreur=fichier#candidature');
     assert.equal((await sendFile(pdf, 'https://other.example')).status, 403);
-    await page.goto(origin + '/recrutement');
+    await page.goto(origin + '/recrutement?merci=CV-0000000000000000');
+    assert.equal(await page.getByText('Votre candidature a bien été reçue.').count(), 0);
+    assert.ok(await page.locator('input[name="cv"]').isVisible());
     const floatingWhatsApp = page.getByRole('link', { name: 'Écrire sur WhatsApp' });
     assert.equal(await floatingWhatsApp.getAttribute('href'), 'https://wa.me/212667775010');
     await page.getByRole('link', { name: 'Déposer mon CV' }).click();
@@ -356,6 +358,9 @@ test('Candidature PDF privée et paramètres appliqués au site', async () => {
     await page.getByLabel('Téléphone').fill('+212 600 000 009');
     await page.getByLabel('Poste souhaité').selectOption('gardiennage');
     await page.getByLabel('Message', { exact: true }).fill('Disponible dès janvier.');
+    await page.locator('input[name="cv"]').setInputFiles({ name: 'candidature.txt', mimeType: 'text/plain', buffer: Buffer.from('Invalid file') });
+    assert.ok(await page.getByRole('alert').getByText('Ajoutez un CV en PDF de 10 Mo maximum.').isVisible());
+    assert.equal(await page.getByLabel('Nom complet').inputValue(), 'Candidat Démo');
     await page.locator('input[name="cv"]').setInputFiles({ name: 'candidature.pdf', mimeType: 'application/pdf', buffer: pdf });
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Envoyer ma candidature' }).click();
@@ -411,7 +416,7 @@ test('Avis client nommé, modération protégée et publication', async () => {
       method: 'POST', headers: { Origin: origin }, redirect: 'manual',
       body: new URLSearchParams({ name: ' ', comment: 'Commentaire', rating: '5', consent: 'on' }),
     });
-    assert.equal(invalid.headers.get('location'), '/realisations?avis=invalide#avis-clients');
+    assert.equal(invalid.headers.get('location'), '/realisations?avis=invalide#laisser-un-avis');
 
     await page.goto(origin + '/realisations#laisser-un-avis');
     const comment = 'Service professionnel et suivi attentif.';

@@ -33,6 +33,10 @@ export async function listApplications() {
     FROM applications ORDER BY created_at DESC`);
 }
 
+export async function applicationExists(reference: string) {
+  return Boolean(await database().get('SELECT 1 FROM applications WHERE reference = ?', reference));
+}
+
 export async function cvFile(reference: string) {
   const storage = database();
   const file = await storage.get<{ filename: string; cv: Uint8Array | ArrayBuffer | number[] }>(

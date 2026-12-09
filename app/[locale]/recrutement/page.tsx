@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowDown, Check, Upload } from 'lucide-react';
+import { CvInput } from '../../../components/cv-input';
+import { applicationExists } from '../../../lib/application-store';
 import { Eyebrow } from '../../../components/shared';
 import { getTranslation, localPath, type LocaleProps } from '../../../lib/locale';
 import { applicationReference, applicationRoles } from '../../../lib/recruitment';
@@ -16,7 +18,7 @@ export default async function Recruitment({ params, searchParams }: LocaleProps 
 }) {
   const { locale, t } = getTranslation((await params).locale);
   const { merci, erreur } = await searchParams;
-  const success = typeof merci === 'string' && applicationReference.test(merci);
+  const success = typeof merci === 'string' && applicationReference.test(merci) && await applicationExists(merci);
   return <div className="recruit-page">
     <header className="recruit-hero">
       <div className="recruit-backdrop"><Image src="/images/hero-campus.webp" alt="" fill sizes="100vw" unoptimized preload /></div>
@@ -55,7 +57,7 @@ export default async function Recruitment({ params, searchParams }: LocaleProps 
             {applicationRoles.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
           </select></label>
           <label className="field field-wide">{t('Message')} <textarea name="message" rows={4} maxLength={2500} /></label>
-          <label className="field field-wide recruit-upload">{t('CV (PDF, 10 Mo maximum)')} <input required name="cv" type="file" accept=".pdf,application/pdf" /></label>
+          <CvInput label={t('CV (PDF, 10 Mo maximum)')} invalid={t('Ajoutez un CV en PDF de 10 Mo maximum.')} />
         </div>
         <label className="consent"><input type="checkbox" name="consent" required /> {t('J’accepte que mon CV soit utilisé pour traiter ma candidature.')}</label>
         <Link className="text-link" href={localPath(locale, '/confidentialite')}>{t('Confidentialité')}</Link>
