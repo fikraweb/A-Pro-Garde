@@ -120,14 +120,14 @@ test('Pages, navigation, images, disponibilité mobile et liens internes', async
   await page.goto(origin);
   await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
   await page.getByRole('button', { name: 'Expertises' }).click();
-  await page.getByRole('navigation').getByRole('link', { name: 'Jardinage & espaces verts' }).focus();
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Jardinage & espaces verts' }).focus();
   await page.keyboard.press('Escape');
   assert.ok(await page.getByRole('button', { name: 'Expertises' }).evaluate(button => button === document.activeElement));
   await page.keyboard.press('Escape');
   assert.ok(await page.getByRole('button', { name: 'Ouvrir le menu' }).evaluate(button => button === document.activeElement));
   await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
   await page.getByRole('button', { name: 'Expertises' }).click();
-  await page.getByRole('navigation').getByRole('link', { name: 'Jardinage & espaces verts' }).click();
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Jardinage & espaces verts' }).click();
   await page.waitForURL('**/services/jardinage');
   await page.getByText('La fréquence change-t-elle selon la saison ?').click();
   assert.ok(await page.getByText('Le planning peut évoluer', { exact: false }).isVisible());
