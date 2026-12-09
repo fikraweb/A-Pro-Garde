@@ -20,7 +20,7 @@ export default async function Home({ params }: LocaleProps) {
   return <div className="home">
     <section className="hero">
       <div className="hero-scene" aria-hidden="true">
-        <Image src="/images/hero-campus.webp" alt="" fill sizes="100vw" unoptimized preload />
+        <Image src="/images/hero-courtyard.webp" alt="" fill sizes="100vw" unoptimized preload />
       </div>
       <div className="wrap hero-content">
         <HeroEmblem logo={company.logo} name={company.name} />
@@ -40,6 +40,11 @@ export default async function Home({ params }: LocaleProps) {
           </Link>
         </div>
       </div>
+      <nav className="wrap hero-expertises" aria-label={t('Nos expertises')}>
+        {services.map(service => <Link key={service.slug} href={localPath(locale, '/services/' + service.slug)}>
+          {t(service.title)}
+        </Link>)}
+      </nav>
     </section>
     <section className="section wrap" id="expertises">
       <div className="section-heading"><div><Eyebrow>{t("Nos expertises")}</Eyebrow><h2>{t("Trois métiers.")}<br />{t("Des espaces maîtrisés.")}</h2></div><p>{t("De l’entrée du bâtiment jusqu’aux espaces extérieurs, nous adaptons nos prestations aux usages de chaque site.")}</p></div>

@@ -17,7 +17,6 @@ export function HeroEmblem({ logo, name }: { logo: string; name: string }) {
     event.currentTarget.style.removeProperty('--tilt-x');
     event.currentTarget.style.removeProperty('--tilt-y');
   }}>
-    <span className="hero-orbit" aria-hidden="true" />
     <div className="hero-medallion">
       <div className="hero-mark" style={{ '--emblem-logo': `url("${logo}")` } as CSSProperties}>
         <Image src={logo} alt={name} width={448} height={400} unoptimized />
