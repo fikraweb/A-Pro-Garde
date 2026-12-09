@@ -619,3 +619,30 @@ body:has(.admin-login, .admin-dashboard) .whatsapp-float { display: none; }
   .hero-actions .button { font-size: .73rem; white-space: nowrap; }
   .hero-actions .button svg { width: 15px; }
 }
+
+.reference-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.reference-grid article:nth-child(n) {
+  grid-column: auto;
+  margin-top: 0;
+  padding: 20px;
+  border-block-start: 3px solid var(--green);
+  background: var(--white);
+  scroll-margin-top: 95px;
+}
+.reference-heading { display: grid; gap: 12px; }
+.reference-heading svg { color: #487052; }
+.reference-grid h3 { font-size: clamp(19px, 2vw, 28px); letter-spacing: -.025em; }
+.reference-heading a:hover { text-decoration: underline; }
+.reference-note { margin-top: 10px; font-size: .84rem; }
+.reference-photos { display: grid; gap: 10px; margin-top: 14px; }
+.reference-grid .reference-photos .photo { aspect-ratio: 4 / 3; }
+.client-reviews { padding-block: 25px clamp(36px, 6vw, 74px); border-block-start: 1px solid var(--line); }
+.client-reviews h2 { font-size: clamp(29px, 4vw, 48px); margin-bottom: 12px; }
+.client-reviews p { color: var(--ink-soft); }
+.review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.review-grid figure { margin: 0; padding: 20px; background: var(--white); }
+.review-grid blockquote { margin: 10px 0; }
+.review-grid figcaption { font-weight: 700; }
+@media (max-width: 720px) { .reference-grid { grid-template-columns: 1fr; } }

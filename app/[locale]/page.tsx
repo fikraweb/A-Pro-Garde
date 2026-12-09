@@ -4,8 +4,9 @@ import { localPath } from '../../lib/locale';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, FileText } from 'lucide-react';
-import { CTA, Eyebrow, FinalCTA, Photo, ProjectGrid } from '../../components/shared';
+import { CTA, Eyebrow, FinalCTA, Photo } from '../../components/shared';
 import { commitments, company, services, steps } from '../../lib/company';
+import { ClientReferences } from '../../components/references';
 import { HeroEmblem } from '../../components/hero-emblem';
 import { pageMeta } from '../../lib/seo';
 
@@ -66,7 +67,7 @@ export default async function Home({ params }: LocaleProps) {
     <section className="about-strip"><div className="wrap about-layout"><Photo src="/images/a-propos.webp" alt={t("Façade commerciale contemporaine et végétation")} /><div><Eyebrow>{t("À propos de nous")}</Eyebrow><h2>{t("Des espaces bien entretenus. Des environnements mieux maîtrisés.")}</h2><p>{t("A PRO GARDE conçoit ses prestations autour de la réalité de votre site. Nous clarifions vos priorités, les consignes et le rythme d’intervention pour que la prestation s’intègre à votre activité.")}</p><CTA locale={locale} href={"/a-propos"} muted>{t("Découvrir A PRO GARDE")}</CTA></div></div></section>
     <section className="section wrap values-layout"><div><Eyebrow>{t("Nos engagements")}</Eyebrow><h2>{t("Pourquoi A PRO GARDE ?")}</h2></div><ul className="line-list">{commitments.map(item => <li key={item}>{t(item)}<ArrowUpRight size={21} aria-hidden /></li>)}</ul></section>
     <section className="journey"><div className="wrap"><Eyebrow>{t("Notre méthode")}</Eyebrow><h2>{t("De votre besoin à l’intervention.")}</h2><ol className="timeline">{steps.map((step, i) => <li key={step}><span>0{i + 1}</span>{t(step)}</li>)}</ol></div></section>
-    <section className="section wrap"><div className="section-heading"><div><Eyebrow>{t("Réalisations")}</Eyebrow><h2>{t("Les espaces en pratique.")}</h2></div><CTA locale={locale} href={"/realisations"} muted>{t("Voir les exemples")}</CTA></div><ProjectGrid locale={locale} /></section>
+    <section className="section wrap"><div className="section-heading"><div><Eyebrow>{t("Réalisations")}</Eyebrow><h2>{t("Nos références clients")}</h2></div><CTA locale={locale} href={"/realisations"} muted>{t("Voir nos références")}</CTA></div><ClientReferences locale={locale} preview /></section>
     <FinalCTA locale={locale} />
   </div>;
 }

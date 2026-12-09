@@ -302,4 +302,12 @@ export const arabic: Record<string, string> = {
   'Déposer mon CV': 'إيداع سيرتي الذاتية',
   'Candidature spontanée': 'طلب توظيف تلقائي',
   'Votre candidature': 'طلب التوظيف',
+  'Nos références clients': 'مراجع عملائنا',
+  'Voir nos références': 'اطّلع على مراجعنا',
+  'Découvrez les sites où A PRO GARDE est intervenue.': 'تعرّف على المواقع التي قدّمت فيها A PRO GARDE خدماتها.',
+  'Découvrez les sites où A PRO GARDE est intervenue et les avis de ses clients.': 'تعرّف على المواقع التي قدّمت فيها A PRO GARDE خدماتها وآراء عملائها.',
+  'Photos du site à venir.': 'ستُنشر صور الموقع لاحقاً.',
+  'Avis clients': 'آراء العملاء',
+  'Les avis clients seront publiés ici.': 'ستُنشر آراء العملاء هنا.',
+  'Note': 'التقييم',
 };
