@@ -18,6 +18,7 @@ export const references: Reference[] = [
   },
   {
     id: 'val-d-or', name: 'Résidence Val d’or Harhoura',
+    photos: [{ src: '/images/reference-val-d-or-harhoura.avif', alt: { fr: 'Résidence Val d’or à Harhoura', ar: 'إقامة فال دور في الهرهورة' } }],
     illustration: { src: '/images/reference-val-d-or.webp', alt: { fr: 'Illustration d’une résidence côtière', ar: 'رسم توضيحي لإقامة سكنية ساحلية' } },
   },
   {
