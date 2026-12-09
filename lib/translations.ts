@@ -317,4 +317,6 @@ export const arabic: Record<string, string> = {
   'Démarrer le défilement': 'تشغيل العرض التلقائي',
   'Illustration du type de site': 'صورة توضيحية لنوع الموقع',
   'Photos du site': 'صور الموقع',
+  'Image précédente': 'الصورة السابقة',
+  'Image suivante': 'الصورة التالية',
 };
