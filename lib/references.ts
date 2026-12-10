@@ -7,6 +7,10 @@ type Reference = {
 
 export const references: Reference[] = [
   {
+    id: 'ipiab-kenitra', name: 'IPIAB Kénitra',
+    illustration: { src: '/images/reference-ipiab-kenitra.webp', alt: { fr: 'Vue de l’institut informatique IPIAB à Kénitra', ar: 'واجهة معهد المعلوميات IPIAB بالقنيطرة' } },
+  },
+  {
     id: 'tayssir', name: 'Résidence Tayssir',
     illustration: { src: '/images/reference-tayssir.webp', alt: { fr: 'Illustration d’une résidence urbaine', ar: 'رسم توضيحي لإقامة سكنية حضرية' } },
   },
