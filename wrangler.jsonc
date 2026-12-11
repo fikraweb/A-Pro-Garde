@@ -5,12 +5,16 @@
   "compatibility_date": "2026-12-05",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  "routes": [
+    { "pattern": "aprogarde.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
   "vars": {
-    "APG_STORAGE": "d1"
+    "APG_STORAGE": "d1",
+    "SITE_URL": "https://aprogarde.com"
   },
   "d1_databases": [
     {

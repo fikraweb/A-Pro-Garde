@@ -34,8 +34,9 @@ async function verify(origin) {
 if (!process.env.CLOUDFLARE_API_TOKEN || !process.env.CLOUDFLARE_ACCOUNT_ID) {
   throw new Error('Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub Actions settings.');
 }
-const site = process.env.SITE_URL ? publicOrigin(process.env.SITE_URL) : '';
 const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
+const site = config.vars.SITE_URL || process.env.SITE_URL;
+const canonicalOrigin = site ? publicOrigin(site) : '';
 const binding = config.d1_databases.find(database => database.binding === 'APG_DB');
 const databaseName = binding.database_name;
 const findDatabase = () => JSON.parse(wrangler(['d1', 'list', '--json'], {
@@ -52,7 +53,7 @@ if (!binding.database_id) {
   binding.database_id = database.uuid;
 }
 config.keep_vars = true;
-if (site) config.vars.SITE_URL = site;
+if (canonicalOrigin) config.vars.SITE_URL = canonicalOrigin;
 
 const temp = mkdtempSync(join(tmpdir(), 'apg-deploy-'));
 const output = join(temp, 'wrangler.jsonl');
@@ -71,7 +72,7 @@ try {
   const entries = readFileSync(output, 'utf8').trim().split('\n').map(line => JSON.parse(line));
   const deployment = entries.findLast(entry => entry.type === 'deploy');
   const workersUrl = deployment?.targets.find(target => /^https:\/\/[^/]+\.workers\.dev\/?$/.test(target));
-  const origin = workersUrl ? publicOrigin(workersUrl) : site;
+  const origin = canonicalOrigin || (workersUrl ? publicOrigin(workersUrl) : '');
   if (!origin) throw new Error('Wrangler published the Worker but returned no workers.dev URL. Set SITE_URL for verification.');
 
   await verify(origin);
