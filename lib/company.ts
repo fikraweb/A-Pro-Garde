@@ -17,7 +17,8 @@ export const company = {
 
 export const services = [
   {
-    seoTitle: 'Gardiennage et sécurité au Maroc',
+    seoTitle: 'Service de gardiennage et sécurité au Maroc',
+    seoDescription: 'A PRO GARDE propose un service de gardiennage au Maroc pour les entreprises, administrations et immeubles : agents de sécurité, contrôle des accès et rondes.',
     slug: 'gardiennage', number: '01', short: 'Gardiennage', title: 'Gardiennage & sécurité', image: '/images/securite.webp',
     alt: 'Agent de sécurité de dos dans un bâtiment contemporain', headline: 'Protéger vos espaces, garantir votre tranquillité.',
     description: 'Contrôle des accès, surveillance et gardiennage professionnel adaptés aux usages de votre site.',
@@ -29,6 +30,7 @@ export const services = [
   },
   {
     seoTitle: 'Nettoyage professionnel au Maroc',
+    seoDescription: 'A PRO GARDE assure le nettoyage professionnel des bureaux, locaux commerciaux et parties communes au Maroc, selon la fréquence adaptée à votre site.',
     slug: 'nettoyage', number: '02', short: 'Nettoyage', title: 'Nettoyage professionnel', image: '/images/nettoyage.webp',
     alt: 'Agent utilisant une autolaveuse dans un atrium lumineux', headline: 'La propreté comme signature de votre environnement.',
     description: 'Entretien de bureaux, locaux commerciaux, immeubles et parties communes, en tenant compte de leur fréquentation.',
@@ -40,6 +42,7 @@ export const services = [
   },
   {
     seoTitle: 'Entretien des espaces verts au Maroc',
+    seoDescription: 'Jardinage et entretien des espaces verts au Maroc avec A PRO GARDE : taille, entretien paysager et soins des plantations adaptés à votre site.',
     slug: 'jardinage', number: '03', short: 'Jardinage', title: 'Jardinage & espaces verts', image: '/images/jardinage.webp',
     alt: 'Jardin contemporain planté d’oliviers et de graminées', headline: 'Des espaces verts entretenus avec exigence.',
     description: 'Jardinage, taille et entretien paysager adaptés aux végétaux, aux saisons et à l’usage de vos extérieurs.',

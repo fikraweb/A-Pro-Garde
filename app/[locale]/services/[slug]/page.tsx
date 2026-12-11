@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const service = services.find(s => s.slug === slug);
   if (!service) notFound();
-  return pageMeta(service.seoTitle, service.description, '/services/' + slug, (await params).locale);
+  return pageMeta(service.seoTitle, service.seoDescription, '/services/' + slug, (await params).locale);
 }
 export default async function Service({ params }: Props) {
   const { locale, t } = getTranslation((await params).locale);
