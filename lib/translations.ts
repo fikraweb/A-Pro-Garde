@@ -334,4 +334,9 @@ export const arabic: Record<string, string> = {
   'Publié': 'منشور',
   'Masqué': 'مخفي',
   'Après modération, votre nom, votre note et votre commentaire peuvent être affichés publiquement sur le site.': 'بعد المراجعة، يمكن نشر اسمك وتقييمك وتعليقك للعموم على الموقع.',
+  'Gardiennage et sécurité au Maroc': 'الحراسة والأمن في المغرب',
+  'Nettoyage professionnel au Maroc': 'التنظيف المهني في المغرب',
+  'Entretien des espaces verts au Maroc': 'صيانة المساحات الخضراء في المغرب',
+  'Accueil': 'الرئيسية',
+  'Fil d’Ariane': 'مسار التنقل',
 };

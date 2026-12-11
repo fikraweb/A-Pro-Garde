@@ -17,6 +17,7 @@ export const company = {
 
 export const services = [
   {
+    seoTitle: 'Gardiennage et sécurité au Maroc',
     slug: 'gardiennage', number: '01', short: 'Gardiennage', title: 'Gardiennage & sécurité', image: '/images/securite.webp',
     alt: 'Agent de sécurité de dos dans un bâtiment contemporain', headline: 'Protéger vos espaces, garantir votre tranquillité.',
     description: 'Contrôle des accès, surveillance et gardiennage professionnel adaptés aux usages de votre site.',
@@ -27,6 +28,7 @@ export const services = [
     question: 'Quels accès ou horaires faut-il couvrir ?',
   },
   {
+    seoTitle: 'Nettoyage professionnel au Maroc',
     slug: 'nettoyage', number: '02', short: 'Nettoyage', title: 'Nettoyage professionnel', image: '/images/nettoyage.webp',
     alt: 'Agent utilisant une autolaveuse dans un atrium lumineux', headline: 'La propreté comme signature de votre environnement.',
     description: 'Entretien de bureaux, locaux commerciaux, immeubles et parties communes, en tenant compte de leur fréquentation.',
@@ -37,6 +39,7 @@ export const services = [
     question: 'Quelles surfaces et zones faut-il nettoyer ?',
   },
   {
+    seoTitle: 'Entretien des espaces verts au Maroc',
     slug: 'jardinage', number: '03', short: 'Jardinage', title: 'Jardinage & espaces verts', image: '/images/jardinage.webp',
     alt: 'Jardin contemporain planté d’oliviers et de graminées', headline: 'Des espaces verts entretenus avec exigence.',
     description: 'Jardinage, taille et entretien paysager adaptés aux végétaux, aux saisons et à l’usage de vos extérieurs.',

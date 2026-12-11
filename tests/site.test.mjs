@@ -251,6 +251,13 @@ test('Validation serveur, idempotence, restriction admin et SEO technique', asyn
   assert.equal((await fetch(origin + '/services/inconnu')).status, 404);
   assert.match(await (await fetch(origin + '/robots.txt')).text(), /Disallow: \/admin/);
   assert.match(await (await fetch(origin + '/sitemap.xml')).text(), /<loc>http:\/\/127\.0\.0\.1:\d+\/services\/gardiennage<\/loc>/);
+  const homeHtml = await (await fetch(origin)).text();
+  assert.ok(homeHtml.toLowerCase().includes('hreflang="x-default" href="' + origin + '/"'));
+  assert.ok(homeHtml.includes('property="og:image" content="' + origin + '/images/partage-apg.jpg"'));
+  assert.equal((await fetch(origin + '/images/partage-apg.jpg')).status, 200);
+  const serviceHtml = await (await fetch(origin + '/ar/services/jardinage')).text();
+  assert.match(serviceHtml, /صيانة المساحات الخضراء في المغرب/);
+  assert.match(serviceHtml, /"@type":"BreadcrumbList"/);
   assert.match(await (await fetch(origin)).text(), /application\/ld\+json/);
 });
 

@@ -700,3 +700,7 @@ body:has(.admin-login, .admin-dashboard) .whatsapp-float { display: none; }
 .review-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .review-card { min-width: 0; padding: 16px; border: 1px solid var(--line); overflow-wrap: anywhere; }
 .review-grid figcaption { overflow-wrap: anywhere; }
+
+.service-breadcrumbs { display: flex; flex-wrap: wrap; gap: 6px 10px; padding-block-start: 14px; color: var(--ink-soft); font-size: .78rem; }
+.service-breadcrumbs a { text-decoration: underline; }
+.service-breadcrumbs a::after { content: "/"; margin-inline-start: 10px; display: inline-block; text-decoration: none; }

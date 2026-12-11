@@ -8,7 +8,7 @@ const config: NextConfig = {
     return [
       {
         source: '/:path*',
-        has: [{ type: 'host', value: 'aprogarde\\.com' }],
+        has: [{ type: 'host', value: '(?:aprogarde\\.com|a-pro-garde\\.fikraweb00\\.workers\\.dev)' }],
         destination: 'https://www.aprogarde.com/:path*',
         permanent: true,
       },
