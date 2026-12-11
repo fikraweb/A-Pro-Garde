@@ -39,11 +39,21 @@ function useSubmission(endpoint: string) {
     setError('');
     try {
       request.current.key ||= globalThis.crypto?.randomUUID?.() || Array.from(globalThis.crypto.getRandomValues(new Uint8Array(18)), byte => byte.toString(16).padStart(2, '0')).join('');
-      const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: request.current.key, fields, services: selected }) });
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: request.current.key, fields, services: selected }),
+        signal: AbortSignal.timeout(20000),
+      });
       const data = await response.json();
       if (!response.ok || !data.reference) {
-        setError(data.error || 'L’envoi a échoué. Réessayez.');
-        if (response.status === 422) request.current.key = '';
+        if (response.status === 409) {
+          request.current.key = '';
+          setError('Les informations ont changé depuis le premier envoi. Réessayez pour envoyer cette version.');
+        } else {
+          setError(data.error || 'L’envoi a échoué. Réessayez.');
+          if (response.status === 422) request.current.key = '';
+        }
         return (data.errors as Errors | undefined) || null;
       }
       setReference(data.reference);
@@ -126,7 +136,7 @@ export function QuoteForm({ initial, locale, whatsapp }: { initial?: Service; lo
       ...summary.map(([label, value]) => label + ' : ' + value),
     ].join('\n');
     return <Confirmation locale={locale} reference={form.reference}
-      whatsappHref={whatsapp ? 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(message) : undefined} />;
+      whatsappHref={whatsapp ? 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(message.toWellFormed()) : undefined} />;
   }
   return <div className="wizard">
     <ol className="wizard-progress">{stages.map((name, index) => <li key={name} aria-current={index === step ? 'step' : undefined} className={index <= step ? 'current' : ''}><span>{index < step ? <Check size={14} /> : index + 1}</span>{t(name)}</li>)}</ol>

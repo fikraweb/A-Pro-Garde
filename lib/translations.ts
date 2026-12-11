@@ -342,4 +342,5 @@ export const arabic: Record<string, string> = {
   'A PRO GARDE propose un service de gardiennage au Maroc pour les entreprises, administrations et immeubles : agents de sécurité, contrôle des accès et rondes.': 'تقدم A PRO GARDE خدمات الحراسة في المغرب للشركات والإدارات والمباني، بما يشمل أعوان الأمن ومراقبة الدخول والدوريات.',
   'A PRO GARDE assure le nettoyage professionnel des bureaux, locaux commerciaux et parties communes au Maroc, selon la fréquence adaptée à votre site.': 'توفّر A PRO GARDE خدمات التنظيف المهني للمكاتب والمحلات التجارية والمرافق المشتركة في المغرب، وفق الوتيرة المناسبة لموقعكم.',
   'Jardinage et entretien des espaces verts au Maroc avec A PRO GARDE : taille, entretien paysager et soins des plantations adaptés à votre site.': 'توفر A PRO GARDE خدمات البستنة وصيانة المساحات الخضراء في المغرب، من التقليم إلى العناية بالمزروعات بما يناسب موقعكم.',
+  'Les informations ont changé depuis le premier envoi. Réessayez pour envoyer cette version.': 'تغيّرت المعلومات منذ الإرسال الأول. أعيدوا المحاولة لإرسال هذه النسخة.',
 };

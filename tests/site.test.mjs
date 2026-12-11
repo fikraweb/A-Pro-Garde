@@ -207,8 +207,23 @@ test('Devis et contact en navigateur, administration et persistance après redé
   await page.getByLabel(/Nom complet/).fill('Autre Test');
   await page.getByLabel(/^Email/).fill('contact@example.test');
   await page.getByLabel(/Votre message/).fill('Demande de renseignement.');
+  const attempts = [];
+  const contactRoute = async route => {
+    attempts.push(route.request().postDataJSON().key);
+    if (attempts.length === 1) return route.fulfill({ status: 503, json: { error: 'L’envoi est momentanément indisponible. Réessayez.' } });
+    if (attempts.length === 2) return route.fulfill({ status: 409, json: { error: 'Cette référence correspond à une demande différente.' } });
+    return route.continue();
+  };
+  await page.route('**/api/contact', contactRoute);
+  await page.getByRole('button', { name: 'Envoyer le message' }).click();
+  await page.getByRole('alert').getByText(/momentanément indisponible/).waitFor();
+  await page.getByRole('button', { name: 'Envoyer le message' }).click();
+  await page.getByRole('alert').getByText(/Les informations ont changé/).waitFor();
   await page.getByRole('button', { name: 'Envoyer le message' }).click();
   assert.match(await page.getByRole('status').innerText(), /MSG-[A-F0-9]{16}/);
+  assert.equal(attempts[0], attempts[1]);
+  assert.notEqual(attempts[1], attempts[2]);
+  await page.unroute('**/api/contact', contactRoute);
   await page.goto(origin + '/admin');
   assert.ok(await page.getByRole('heading', { name: 'Connexion' }).isVisible());
   assert.equal(await page.locator('.admin-login input[type=email]').count(), 0);
