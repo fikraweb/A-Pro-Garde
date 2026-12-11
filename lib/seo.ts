@@ -19,10 +19,11 @@ export function pageMeta(title: string, description: string, path: string, langu
     url: absolute('/images/partage-apg.jpg'), width: 1200, height: 675,
     alt: t('Gardiennage, nettoyage et entretien des espaces verts au Maroc.'),
   } : undefined;
-  const socialTitle = t(title) + ' | ' + company.name;
+  const home = path === '/';
+  const socialTitle = home ? company.name + ' | ' + t(title) : t(title) + ' | ' + company.name;
   const localizedDescription = t(description);
   return {
-    title: t(title), description: localizedDescription,
+    title: home ? { absolute: socialTitle } : t(title), description: localizedDescription,
     alternates: url && index ? { canonical: url, languages: languageAlternates(path) } : undefined,
     robots: index ? undefined : { index: false, follow: false },
     openGraph: index ? {

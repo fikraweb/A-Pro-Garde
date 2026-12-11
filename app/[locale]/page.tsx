@@ -18,7 +18,19 @@ export default async function Home({ params }: LocaleProps) {
   const headline = locale === 'ar' ? settings.headlineAr : settings.headlineFr;
   const accent = locale === 'ar' ? settings.accentAr : settings.accentFr;
   const intro = locale === 'ar' ? settings.introAr : settings.introFr;
+  const website = company.site && locale === 'fr' ? {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': new URL('/#website', company.site).href,
+    name: company.name,
+    alternateName: 'APROGARDE',
+    url: new URL('/', company.site).href,
+    inLanguage: ['fr-MA', 'ar-MA'],
+    publisher: { '@id': new URL('/#organisation', company.site).href },
+  } : null;
   return <div className="home">
+    {website && <script type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(website).replace(/</g, '\\u003c') }} />}
     <section className="hero">
       <div className="hero-scene" aria-hidden="true">
         <Image src="/images/hero-courtyard.webp" alt="" fill sizes="100vw" unoptimized preload />

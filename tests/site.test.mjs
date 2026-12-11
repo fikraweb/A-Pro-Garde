@@ -252,6 +252,8 @@ test('Validation serveur, idempotence, restriction admin et SEO technique', asyn
   assert.match(await (await fetch(origin + '/robots.txt')).text(), /Disallow: \/admin/);
   assert.match(await (await fetch(origin + '/sitemap.xml')).text(), /<loc>http:\/\/127\.0\.0\.1:\d+\/services\/gardiennage<\/loc>/);
   const homeHtml = await (await fetch(origin)).text();
+  assert.match(homeHtml, /<title>A PRO GARDE \| Gardiennage, nettoyage et jardinage au Maroc<\/title>/);
+  assert.match(homeHtml, /"@type":"WebSite","@id":"[^"]+#website","name":"A PRO GARDE"/);
   assert.ok(homeHtml.toLowerCase().includes('hreflang="x-default" href="' + origin + '/"'));
   assert.ok(homeHtml.includes('property="og:image" content="' + origin + '/images/partage-apg.jpg"'));
   assert.equal((await fetch(origin + '/images/partage-apg.jpg')).status, 200);
