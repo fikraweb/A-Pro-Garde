@@ -14,24 +14,31 @@ function publicOrigin(value) {
 }
 
 async function verify(origin, alias) {
-  for (let attempt = 0; attempt < 8; attempt++) {
+  let issue = 'verification did not run';
+  for (let attempt = 0; attempt < 24; attempt++) {
     try {
-      const [fr, ar] = await Promise.all(['/', '/ar'].map(async path => {
-        const response = await fetch(origin + path, { signal: AbortSignal.timeout(10000) });
-        return response.ok ? response.text() : '';
-      }));
-      if (!fr.includes('lang="fr-MA"') || !ar.includes('lang="ar-MA"') ||
-          !fr.includes('rel="canonical" href="' + origin + '/"')) throw new Error('Canonical pages not ready');
+      const [fr, ar] = await Promise.all(['/', '/ar'].map(path =>
+        fetch(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(10000) })));
+      if (!fr.ok || !ar.ok) throw new Error('www status codes: ' + fr.status + ', ' + ar.status);
+      const [french, arabic] = await Promise.all([fr.text(), ar.text()]);
+      if (!french.includes('lang="fr-MA"') || !arabic.includes('lang="ar-MA"') ||
+          !french.includes('rel="canonical" href="' + origin + '/"')) {
+        throw new Error('Expected language or canonical metadata missing');
+      }
       if (!alias) return;
       const path = '/ar/contact?verification=1';
       const redirect = await fetch(alias + path, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
       if (redirect.status === 308 && redirect.headers.get('location') === origin + path) return;
-    } catch {
-      // Allow time for the new deployment to propagate.
+      throw new Error('Apex redirect status: ' + redirect.status + ', expected target: ' +
+        (redirect.headers.get('location') === origin + path));
+    } catch (error) {
+      issue = error.cause?.code || error.message;
     }
-    await new Promise(resolve => setTimeout(resolve, 2500));
+    await new Promise(resolve => setTimeout(resolve, 5000));
   }
-  throw new Error('The published pages could not be verified at ' + origin);
+  const message = 'Could not verify ' + origin + ' — ' + issue;
+  console.error('::error::' + message);
+  throw new Error(message);
 }
 
 if (!process.env.CLOUDFLARE_API_TOKEN || !process.env.CLOUDFLARE_ACCOUNT_ID) {
