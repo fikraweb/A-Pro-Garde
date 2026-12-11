@@ -13,14 +13,19 @@ function publicOrigin(value) {
   return url.origin;
 }
 
-async function verify(origin) {
+async function verify(origin, alias) {
   for (let attempt = 0; attempt < 8; attempt++) {
     try {
       const [fr, ar] = await Promise.all(['/', '/ar'].map(async path => {
         const response = await fetch(origin + path, { signal: AbortSignal.timeout(10000) });
         return response.ok ? response.text() : '';
       }));
-      if (fr.includes('lang="fr-MA"') && ar.includes('lang="ar-MA"')) return;
+      if (!fr.includes('lang="fr-MA"') || !ar.includes('lang="ar-MA"') ||
+          !fr.includes('rel="canonical" href="' + origin + '/"')) throw new Error('Canonical pages not ready');
+      if (!alias) return;
+      const path = '/ar/contact?verification=1';
+      const redirect = await fetch(alias + path, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
+      if (redirect.status === 308 && redirect.headers.get('location') === origin + path) return;
     } catch {
       // Allow time for the new deployment to propagate.
     }
@@ -33,8 +38,10 @@ if (!process.env.CLOUDFLARE_API_TOKEN || !process.env.CLOUDFLARE_ACCOUNT_ID) {
   throw new Error('Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub Actions settings.');
 }
 const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
-const canonicalOrigin = publicOrigin(process.env.SITE_URL || 'https://aprogarde.com');
-config.routes = [{ pattern: new URL(canonicalOrigin).hostname, custom_domain: true }];
+const canonicalOrigin = publicOrigin(process.env.SITE_URL || 'https://www.aprogarde.com');
+const apexAlias = canonicalOrigin === 'https://www.aprogarde.com' ? 'https://aprogarde.com' : '';
+config.routes = [canonicalOrigin, apexAlias].filter(Boolean)
+  .map(origin => ({ pattern: new URL(origin).hostname, custom_domain: true }));
 const binding = config.d1_databases.find(database => database.binding === 'APG_DB');
 const databaseName = binding.database_name;
 const findDatabase = () => JSON.parse(wrangler(['d1', 'list', '--json'], {
@@ -62,7 +69,7 @@ try {
   rmSync(deployConfig);
 }
 
-await verify(canonicalOrigin);
+await verify(canonicalOrigin, apexAlias);
 console.log('Cloudflare deployment verified: ' + canonicalOrigin);
 if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### A PRO GARDE\n\n' + canonicalOrigin + '\n');

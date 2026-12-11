@@ -5,7 +5,15 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   async redirects() {
-    return [{ source: '/fr/:path*', destination: '/:path*', permanent: true }];
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'aprogarde\\.com' }],
+        destination: 'https://www.aprogarde.com/:path*',
+        permanent: true,
+      },
+      { source: '/fr/:path*', destination: '/:path*', permanent: true },
+    ];
   },
   async rewrites() {
     return [
