@@ -7,12 +7,16 @@ import { useEffect, useRef, useState } from 'react';
 import { localPath, translate, type Locale } from '../lib/locale';
 import { references } from '../lib/references';
 
-const slides = references.flatMap(reference => {
-  const photos = reference.photos;
-  return photos?.length
-    ? photos.map(visual => ({ reference, visual, illustrative: false }))
-    : [{ reference, visual: reference.illustration, illustrative: true }];
-});
+const albums = references.map(reference => [
+  ...(!reference.photos?.length || reference.showIllustration
+    ? [{ reference, visual: reference.illustration, illustrative: true }]
+    : []),
+  ...(reference.photos ?? []).map(visual => ({ reference, visual, illustrative: false })),
+]);
+// Give every site a turn before showing more photos from longer albums.
+const slides = Array.from({ length: Math.max(...albums.map(album => album.length)) }, (_, index) =>
+  albums.flatMap(album => album[index] ? [album[index]] : []),
+).flat();
 const slideDuration = 4600;
 
 export function ClientReferences({ locale, preview = false }: { locale: Locale; preview?: boolean }) {
@@ -66,10 +70,14 @@ export function ClientReferences({ locale, preview = false }: { locale: Locale; 
     }}>
     {!preview && references.map(site => <span className="reference-anchor" id={site.id} key={site.id} />)}
     <div className="reference-visuals">
-      {slides.map(({ visual }, index) => <div className="reference-frame" key={visual.src} data-current={index === active} aria-hidden={index !== active}>
+      {slides.map(({ visual }, index) => {
+        const distance = (index - active + slides.length) % slides.length;
+        if (distance > 1 && distance < slides.length - 1) return null;
+        return <div className="reference-frame" key={visual.src} data-current={index === active} aria-hidden={index !== active}>
         <div className="reference-bleed" aria-hidden="true" style={{ backgroundImage: `url("${visual.src}")` }} />
         <Image fill unoptimized src={visual.src} alt={visual.alt[locale]} sizes="90vw" />
-      </div>)}
+      </div>;
+      })}
       <button type="button" className="reference-reveal" aria-label={t(revealed ? 'Masquer le nom du site' : 'Afficher le nom du site')}
         aria-expanded={revealed} onClick={() => setRevealed(value => !value)}>
         <span className="reference-reveal-label"><Info size={15} aria-hidden="true" />{t(revealed ? 'Masquer le nom du site' : 'Afficher le nom du site')}</span>
