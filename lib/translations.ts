@@ -343,4 +343,10 @@ export const arabic: Record<string, string> = {
   'A PRO GARDE assure le nettoyage professionnel des bureaux, locaux commerciaux et parties communes au Maroc, selon la fréquence adaptée à votre site.': 'توفّر A PRO GARDE خدمات التنظيف المهني للمكاتب والمحلات التجارية والمرافق المشتركة في المغرب، وفق الوتيرة المناسبة لموقعكم.',
   'Jardinage et entretien des espaces verts au Maroc avec A PRO GARDE : taille, entretien paysager et soins des plantations adaptés à votre site.': 'توفر A PRO GARDE خدمات البستنة وصيانة المساحات الخضراء في المغرب، من التقليم إلى العناية بالمزروعات بما يناسب موقعكم.',
   'Les informations ont changé depuis le premier envoi. Réessayez pour envoyer cette version.': 'تغيّرت المعلومات منذ الإرسال الأول. أعيدوا المحاولة لإرسال هذه النسخة.',
+  'Votre partenaire de confiance': 'شريككم الموثوق',
+  'en sécurité, propreté et entretien.': 'في الأمن والنظافة والصيانة.',
+  'Des solutions professionnelles adaptées à vos besoins, pour des espaces sécurisés, propres et accueillants.': 'حلول مهنية تناسب احتياجاتكم، من أجل فضاءات آمنة ونظيفة ومرحّبة.',
+  'Sécurité': 'الأمن',
+  'Propreté': 'النظافة',
+  'Espaces verts': 'المساحات الخضراء',
 };

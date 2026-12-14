@@ -192,6 +192,7 @@ body:has(.hero) .language-switch { border-radius: 99px; }
   text-transform: uppercase;
   letter-spacing: .06em;
 }
+.hero-expertises a + a::before { content: '·'; margin-inline-end: 12px; color: #d7dfea; }
 .hero-expertises a:hover { color: var(--hero-green); }
 @keyframes hero-arrive { from { transform: translateY(9px); opacity: .65; } }
 #expertises { scroll-margin-top: 65px; }

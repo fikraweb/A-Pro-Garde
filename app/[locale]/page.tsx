@@ -38,12 +38,12 @@ export default async function Home({ params }: LocaleProps) {
       <div className="wrap hero-content">
         <HeroEmblem logo={company.logo} name={company.name} />
         <div className="hero-copy">
-          <Eyebrow>{t('Services aux entreprises · Maroc')}</Eyebrow>
+          <Eyebrow>{company.name}</Eyebrow>
           <h1>
-            <span>{headline || t('Nous prenons soin de vos espaces.')}</span>
-            <em>{accent || t('Vous avancez sereinement.')}</em>
+            <span>{headline || t('Votre partenaire de confiance')}</span>{' '}
+            {(accent || !headline) && <em>{accent || t('en sécurité, propreté et entretien.')}</em>}
           </h1>
-          <p>{intro || t('Des solutions professionnelles de gardiennage, nettoyage et entretien des espaces verts pour les entreprises, les administrations et les professionnels.')}</p>
+          <p>{intro || t('Des solutions professionnelles adaptées à vos besoins, pour des espaces sécurisés, propres et accueillants.')}</p>
         </div>
         <div className="hero-actions">
           <Link href="#expertises" className="button">{t('Découvrir nos services')} <ArrowUpRight size={18} aria-hidden /></Link>
@@ -55,7 +55,7 @@ export default async function Home({ params }: LocaleProps) {
       </div>
       <nav className="wrap hero-expertises" aria-label={t('Nos expertises')}>
         {services.map(service => <Link key={service.slug} href={localPath(locale, '/services/' + service.slug)}>
-          {t(service.title)}
+          {t({ gardiennage: 'Sécurité', nettoyage: 'Propreté', jardinage: 'Espaces verts' }[service.slug])}
         </Link>)}
       </nav>
     </section>
